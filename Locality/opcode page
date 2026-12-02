@@ -1,4 +1,4 @@
-Topic -  z80 ISA. Here is transposed TSV 16*16 page of MAIN: - the persistent default opcode page, derive from vanilla z80 main page, it has clarifications section after the table															
+LLM Prompt : Ingest this message. Topic -  z80 ISA. Here is transposed TSV 16*16 page of MAIN: - the persistent default opcode page, derive from vanilla z80 main page, it has clarifications section after the table. Here table goes :															
 MEM0_WA	MEM1_BC	MEM2_DE	MEM3_HL	ACT_NZ	LD D,B	LD H,B	LD (HL+),B	ADD A,B	SUB B	AND B	OR B	II:	DD:	ID:	DI:
 LD BC,nn	LD DE,nn	LD HL,nn	LD WA,nn	MIRR1:	MIRR4:	CARRY:	LD (HL+),C	ADD A,C	SUB C	AND C	OR C	LD BC,(SP+)	LD DE,(SP+)	LD HL,(SP+)	LD ROn,(SP+)
 LD (BC+),A	LD (DE+),A	LD (nn),HL	LD (nn),LR	LD B,D	ACT_NC	LD H,D	LD (HL+),D	ADD A,D	SUB D	AND D	OR D	SADDn:	SADDnn:	SADDBSW NZ,e	SADDBSW NZ,ee
