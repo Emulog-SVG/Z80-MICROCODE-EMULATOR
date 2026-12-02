@@ -4,7 +4,7 @@ MEM0_WA	MEM1_BC	MEM2_DE	MEM3_HL	ACT_NZ	LD D,B	LD H,B	LD (HL+),B	ADD A,B	SUB B	AN
 LD BC,nn	LD DE,nn	LD HL,nn	LD WA,nn	MIRR1:	MIRR4:	CARRY:	LD (HL+),C	ADD A,C	SUB C	AND C	OR C	LD BC,(SP+)	LD DE,(SP+)	LD HL,(SP+)	LD ROn,(SP+)
 LD (BC+),A	LD (DE+),A	LD (nn),HL	LD (nn),LR	LD B,D	ACT_NC	LD H,D	LD (HL+),D	ADD A,D	SUB D	AND D	OR D	SADDZnn:	SADDNZnn:	SADDCnn:	SADDNCnn:
 INC BC	INC DE	INCRR:	INC WA	ZEROL:	HTOL:	FLOAT:	LD (HL+),E	ADD A,E	SUB E	AND E	OR E	SADD PC,Vn	LD(DE+),(HL+)	LD(DE+),(WA+)	LD(WA+),(HL+)
-INC:	INC LR	INC LRH	INC (HL+)	LD B,H	LD D,H	ACT_PO	LD (HL+),H	ADD A,H	SUB H	AND H	OR H	VBASE:	SADDBSW NZ,e	---	EX:
+INC:	INC LR	INC LRH	INC (HL+)	LD B,H	LD D,H	ACT_PO	LD (HL+),H	ADD A,H	SUB H	AND H	OR H	VBASE:	SADDBSW NZ,e	MEM nn	EX:
 DEC:	DEC LR	DEC LRH	DEC (HL+)	LDZ LR	ZHL:	HTOL LR	LD (HL+),L	ADD A,L	SUB L	AND L	OR L	LD (-SP),BC	LD (-SP),DE	LD (-SP),HL	LD (-SP),ROn
 LD B,n	LD D,n	LD H,n	LD (HL+),n	LD B,(HL+)	LD D,(HL+)	LD H,(HL+)	ACT_P	ADD A,(HL+)	SUB (HL+)	AND (HL+)	OR (HL+)	ADD A,n	SUB A,n	AND A,n	OR A,n
 RLC:	RL:	XBACK	XJUMP Vn	TOB:	TOD:	TOH:	TO(HL+):	ADD A,A	SUB A	AND A	OR A	LD (-SP):PC,V0	LD (-SP):PC,V1	LD (-SP):PC,V2	LD (-SP):PC,Vn
@@ -17,7 +17,6 @@ DEC C	DEC E	DEC LRL	DEC A	LD C,L	LD E,L	ACT_PE	LD A,L	SR:	REP6:	XOR L	CP L	SADD 
 LD C,n	LD E,n	LD L,n	LD A,n	LD C,(HL+)	LD E,(HL+)	LD L,(HL+)	LD A,(HL+)	SLL:	REP7:	XOR (HL+)	CP (HL+)	ADC A,n	SBC A,n	XOR A,n	CP A,n
 RRC:	RR:	CPL:	ANDXOR:	TOC:	TOE:	TOL:	ACT_M	SRL:	REP8:	XOR A	CP A,A/RESNS	LD (-SP):PC,LR	LD (-SP):LR,nn	VECRD ROn:n	VECWR ROn:n
 _ Clarifications section PART I, read top-down left to right															
-Immediates are usually nn as imm16, n as imm8, in SADD* nn are rel16, Vn is imm8. Vn implicit then n is n*2															
 : mean that it is prefix and is fusable. Operand Positioning: Following standard Z80 mnemonic notation (OP LEFT, RIGHT), the first operand is LEFT (which also acts as the default destination DEST) and the second operand is RIGHT					Have register order WA BC DE HL IX IY SP EF, it is used as ROn immediate, bitwise selection WA-bit7>>EF-bit0				PUSHD: pushes DEST to stack on result completion; POPR pops RIGHT before opcode action			IRQ n call ISR of IM2			
 Prefixes that are ALUOP with : do affect RIGHT operand before opcode action					AF now WA and EF, E of EF render IM* mode, IFF triggers IFF0-1-2-3, IFF3 mask NMI as vanilla z80 does				The Repeated opcode is latched in decoder, no refetch, immediates are re-read each repeat			POPR: pops word from stack to use as right operand before aluop			
 REVL: REVR: are applied first in all, LEFT<>RIGHT, then L version set DEST from "new left", R from "new right"					SL: SR: SLL: SRL: RLC: RL: RRC: RR: are shifts from CB page				REP2-8 drive opcode to be repeated, REP LR: autosized 1-256 or 1-65536			SIGN: treat all byte/words as rel8/rel16, no operand size change			
@@ -32,15 +31,28 @@ ANDXOR: take word from right operand (RR) or RR, does AND LEFT,RRL; then XOR LEF
 ANDXOR: replace any aluop action inside opcode, so any INC or XOR or extra CPL: prefix all overridden					CARRY: override to CY ingestion for ADD/SUB/all shifts				NIBB: have auto low/high nibble selector(NS) for right operand, NS reset with CP A,A			Beyond DWORD: combos are RSVD			
 other ALUOP: are performed before primary aluop of opcode. aluop: do not stack, if fed a lot, last wins					FLOAT: is reserved for now				STICK: turn current prefix mutation as persistent, like MEM8			IF ACT_CC precede SADDcc then early cancel evaluated first, SADDcc evaluated on opcode completion			
 REP: LR can up-fuse ACT_CC next to it to deliver NZ to recreate  CPIR opcode and alike					LDZ LR nullify last_register				Recreate LDIR with II:;REP LR:;LD(DE+),(HL+)			SIGN: ALU follow and change all ops to signed versions, and update flags accordingly			
-ACT_CC are not fusable with themselves, last-win					XBACK XJUMP Vn are reserved for now				all other **IR are recreatable with more extra to it			.			
-TO*: prefix series re-route destination spill to R/(RR)					Vn means vector retrieval of 16bit, VBASE:n*2 build 256 slots, VBASE access opcodes are reserved for now				BITOPnn: affect right with single bit operation before alu,first n define op, second n bit number(two nibbles of imm8)			.			
-LTOH: HTOL: affect right operand before alu, example - HTOL BC>BB;LTOH BC>CC					VECRD;VECWR; do flush registers of ROn to Vn starting offset, wraps with 65536 bound				n:op list - SET BTS RES BTR INV BTI COPYCY BT, other RSVD, if BT* then FLG update overridden			.			
+II: is not redundant, since each MEM* may be configured to disable autoinc					XBACK XJUMP Vn are reserved for now				all other **IR are recreatable with more extra to it			Immediates are usually nn as imm16, n as imm8, in SADD* nn are rel16, Vn is imm8. Vn implicit then n is n*2			
+TO*: prefix series re-route destination spill to R/(RR)					Vn means vector retrieval of 16bit, VBASE:n*2 build 256 slots, VBASE access opcodes are reserved for now				BITOPnn: affect right with single bit operation before alu,first n define op, second n bit number(two nibbles of imm8)			MEM nn overwrite current MEM* with 16bit status word			
+LTOH: HTOL: affect right operand before alu, example - HTOL BC>BB;LTOH BC>CC					VECRD;VECWR; do flush registers of ROn to Vn starting offset, wraps with 65536 bound				n:op list - SET BTS RES BTR INV BTI COPYCY BT, other RSVD, if BT* then FLG update overridden			MEM nn accept only REP* to autowith to next MEM* and update it with nn, thus immediates can be 2-16 bytes			
 MIRR1-2-4-8 do mirror with 1,2,4 or 8 basis inside right operand, follow its size, so MIRR8 is ineffective for byte size					STVn: STnn: STSP: STLR: - spill DEST to memory, to (Vn), to (NN), to (-SP), to (LR)				BT* mean BIT-TEST-AND-*			.			
 ZEROL: and ZEROH: nullify left or right operand before alu					ZHL: ZLL: do zero extension of low/high byte of RR, thus bridge byte operands to words, treat imm16/(RR) as imm8/byte				BITOP n:n LR is standalone version for LR			.			
 Prefixes TO*: upconverted in WORD context - RRL become RR, RRH become RR',thus same for all RR. example - C>BC B>BC'					LD (-SP):PC,* are CALLs, V0-2 are predefined Vn vectors				VBASE: mutate left to VBASE register			.			
 all PUSH now unfolded to LD (-SP),RR, stride order indicated					all LD PC* are jumps/ret/jr				Shadow register remains in ISA, and extended to AW' IX' IY' SP' EF'			.			
 all POP now unfolded to LD RR,(SP+), stride order indicated					JR/JRcc become SADDccnn: prefix that act if ACT_CC met, fused to opcode, PC is used				EXX and EX AF,AF' are obsolete due to extended coverage in opcodes			.			
-if ROn is zero then it equals to FFh, so all RO is spilled					DJNZ become SADDBSW NZ,e; SW indicate BSWAP BC on Z when cycle ends, thus allow next next cycle use former C as B, is not prefix				WORD: will have special up-mutations to expand coverage to shadows registers, now RSVD			.			
+if ROn is zero then it equals to FFh, so all RO is spilled					DJNZ become SADDBSW NZ,e; SW indicate BSWAP BC on Z when cycle ends, thus allow next next cycle use former C as B, is not prefix				WORD: stride 2 bytes,will have special up-mutations to expand coverage to shadows registers, now RSVD			.			
 EX:  enable DEST be written to LEFT and LEFT to DEST on opcode completion					SADD PC,Vn is JR rel16				RESNS in CP A,A always executed in non prefixed mode			.			
+_ Clarifications section PART III, read top-down left to right															
+ACT_CC is the early cancel operator, if it have extra ACT_CC after, it either is skipped by cancellation up-read, or it acts as standalone 					.				.			.			
+REV: prefix immediately toggle operand setup in decoder, so when real opcode fetched, operands flow reversed internally					.				.			.			
+ALUOP: prefix is remembered by ALU to be done first					.				.			.			
+INCRR: DECRR: immediately update stride mode in decoder					.				.			.			
+PTR: immediately update (MEM) to ((MEM)),override all strides as separate setting					.				.			.			
+MEM* if placed after MEM*, with or without prefixes in between, memorize initial MEM*					.				.			.			
+POPR: act immediately and deliver data					.				.			.			
+--- are free slots, are RSVD					.				.			.			
+.					.				.			.			
+.					.				.			.			
+.					.				.			.			
+.					.				.			.			
 _Clarifications section END															
 LLM prompt here - ingest this message. it is z80 isa modification.  decipher recursively each opcode to gather logic and tricks, do not invent, thus ask unclear or ambigous															
