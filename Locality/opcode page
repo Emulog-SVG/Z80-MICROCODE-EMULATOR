@@ -1,0 +1,24 @@
+MAIN															
+MEM0_AW	MEM1_BC	MEM2_DE	MEM3_HL	ACT_NZ	LD D,B	LD H,B	LD (HL+),B	ADD A,B	SUB B	AND B	OR B	II:	DD:	ID:	DI:
+LD BC,nn	LD DE,nn	LD HL,nn	LD AW,nn	MIRR1:	MIRR4:	CARRY:	LD (HL+),C	ADD A,C	SUB C	AND C	OR C	LD BC,(SP+)	LD DE,(SP+)	LD HL,(SP+)	LD ROn,(SP+)
+LD (BC+),A	LD (DE+),A	LD (nn),HL	LD (nn),LR	LD B,D	ACT_NC	LD H,D	LD (HL+),D	ADD A,D	SUB D	AND D	OR D	SADDn:	SADDnn:	SADDBSW NZ,e	SADDBSW NZ,ee
+INC BC	INC DE	INCRR:	INC AW	ZEROL:	HTOL:	FLOAT:	LD (HL+),E	ADD A,E	SUB E	AND E	OR E	SADD PC,Vn	LD(DE+),(HL+)	LD(DE+),(AW+)	LD(AW+),(HL+)
+INC:	INC LR	INC LRH	INC (HL+)	LD B,H	LD D,H	ACT_PO	LD (HL+),H	ADD A,H	SUB H	AND H	OR H	WORDBZX:	ZERO:	REV:	EX:
+DEC:	DEC LR	DEC LRH	DEC (HL+)	LDZ LR	-----	HTOL LR	LD (HL+),L	ADD A,L	SUB L	AND L	OR L	LD (SP-),BC	LD (SP-),DE	LD (SP-),HL	LD (SP-),ROn
+LD B,n	LD D,n	LD H,n	LD (HL+),n	LD B,(HL+)	LD D,(HL+)	LD H,(HL+)	ACT_P	ADD A,(HL+)	SUB (HL+)	AND (HL+)	OR (HL+)	ADD A,n	SUB A,n	AND A,n	OR A,n
+RLC:	RL:	BITOP n:n LR	BITOPnn:	TOB:	TOD:	TOH:	TO(HL):	ADD A,A	SUB A	AND A	OR A	LD (SP-):PC,V0	LD (SP-):PC,V1	LD (SP-):PC,V2	LD (SP-):PC,Vn
+MEM4_IX	MEM5_IY	MEM6_SP	MEM7_PC	MIRR2:	MIRR8:	-----	LD A,B	SUB HL,BC	REP: LR	XOR B	CP B	STVn:	STnn:	STSP:	STLR:
+ADD HL,BC	ADD HL,DE	ADD HL,HL	ADD HL,AW	ACT_Z	LD E,C	LD L,C	LD A,C	SUB HL,DE	REP2:	XOR C	CP C	LD PC,(SP+)	XBACK	LD PC,VEC	XJUMP Vn
+LD A,(BC+)	LD A,(DE+)	LD HL,(nn)	LD LR,(nn)	ZEROH:	LTOH:	-----	LD A,D	SUB HL,HL	REP3:	XOR D	CP D	PTR:	IR:	IM:	IORQ:
+DEC BC	DEC DE	DECRR:	DEC AW	LD C,E	ACT_C	LD L,E	LD A,E	SUB HL,AW	REP4:	XOR E	CP E	EFLG:	SIGN:	IRQ n	MODE_Z
+INC C	INC E	INC LRL	INC A	MAIN:	-----	LTOH LR	LD A,H	SL:	REP5:	XOR H	CP H	LD (SP-):PC,ROn	POPR:	NIBB:	STICK:
+DEC C	DEC E	DEC LRL	DEC A	LD C,L	LD E,L	ACT_PE	LD A,L	SR:	REP6:	XOR L	CP L	SADD (SP-):PC,Vn	WORD:	TBYTE:	DWORD:
+LD C,n	LD E,n	LD L,n	LD A,n	LD C,(HL+)	LD E,(HL+)	LD L,(HL+)	LD A,(HL+)	SLL:	REP7:	XOR (HL+)	CP (HL+)	ADC A,n	SBC A,n	XOR A,n	CP A,n
+RRC:	RR:	CPL:	ANDXOR:	TOC:	TOE:	TOL:	ACT_M	SRL:	REP8:	XOR A	CP A	LD (SP-):PC,LR	LD (SP-):LR,nn	VECRD ROn	VECWR ROn
+															
+: mean that it is prefix and is fusable					ALUOP: applied to RIGHT operand before primary op action					REV: is applied first in all					
+ACT_CC is opcode that early cancel and turn decoder to fast fetch mode, and skip immediates if present								LR is a concept of autosized last_register				LRH is high byte and LRL is low byte			
+II DD ID DI, I for INC. D for DEC, mutate only (MEM) access, left I/D for left, right I/D for right operand								Have register order AW BC DE HL IX IY SP EF				in PUSH POP n is bitwise register order, POP reverse order			
+SR: is from SRA opcode		JR is actually SADD, DJNZ is SADDB/C			ANDXOR take word from (RR) or RR, does LEFT AND RRL then XOR RRH to DEST						Destination operand  in opcodes taken as "left", or "new left" after REV				
+AF now AW and EF		Recreate LDIR with II:;REP:LR;LD(DE),(HL); with prior LD BC,nn;					Repeated opcode is latched in decoder, no refetch				REP: LR can up-fuse ACT_CC next to it to deliver NZ for CPIR opcode				
+CALL0-2 depend on BR_H register to vectorize BR+H:0-2/LR and get 16bit nn						PUSHD: pushes DEST to stack; POPR pops RIGHT before aluop				NIBB: supress any stride of PTR, toggle internal NIB flg, NIB is reset with RES NIB opcode					
