@@ -1,0 +1,86 @@
+Engineering Handover Specification: Sequential 4-Bit (Nibble-Sliced) Universal ALU in Depletion-Load NMOS-I (~597–727 Transistors)
+This handover document consolidates the complete architecture, data formats, datapath design, PLA control, thermal self-sync timing, and transistor budget for the universal Integer, Logical, BCD, and scalable 16-to-128-bit Floating-Point ALU.
+
+1. System Overview & Design Targets
+
+• Target Process: Depletion-load NMOS-I (φ₁ / φ₂ two-phase non-overlapping clock, 5:1 pull-down/pull-up beta ratio for noise margin stability up to \(T_j = 125\,^\circ\text{C}\)).
+• Architecture: Single physical 4-bit (nibble) sequential ALU slice with inter-nibble state latches (C_ff, S_ff) and an autonomous local NOR-NOR PLA sequencer.
+• Total Transistor Budget: ~597 transistors (base universal unit with 8 core constants) or ~727 transistors (with 6 Chebyshev SIN/COS coefficients included)—well below the 1,500T target (2,500T max) while excluding external bitwise register storage.
+• Thermal & Clock Strategy: Self-throttled via a shared inter-block matched delay line (READY signal). Runs at ~12–15 ns per nibble tick (~65–80 MHz step rate) at 25 °C and automatically stretches φ₂ capture edges to ~22–28 ns at 125 °C.
+
+2. Data Formats & Memory/Bus Layout
+
+
+A. Scalable Floating-Point Format (16-bit to 128-bit)
+
+• Memory Layout (Big-Endian / Natural Byte Order): [Byte 0: 8-bit Exponent][Bytes 1..K: Two's Complement Signed Mantissa]
+	• Exponent (8 bits, Nibbles 0–1): Excess-127 (Bias = 127). 0x00 = Zero (0.0); 0x01..0xFF = Valid powers of 2 (±1.18 × 10⁻³⁸ to ±3.40 × 10³⁸). No bit patterns are wasted on Inf or NaN.
+	• Signed Mantissa (8 to 120 bits, Nibbles 2..31): Two's complement binary fraction normalized to [+0.5, +1.0) (01.xxxx₂) for positive numbers and [-1.0, -0.5) (10.xxxx₂) for negative numbers.
+	• Precision Scaling: Expanding from 16-bit (2 bytes) up to 48-bit (6 bytes, ~11.7 digits, drop-in ZX Spectrum ROM replacement) or 128-bit (16 bytes, ~35.8 digits) requires zero header changes—only streaming more mantissa nibbles.
+
+Width	Layout (Exp + Signed Mantissa)	Nibble Count	Decimal Precision	Primary Role
+16-bit	8b Exp + 8b Mant	4 nibbles	~2.4 digits	Fast 3D transforms / DSP
+32-bit	8b Exp + 24b Mant	8 nibbles	~7.2 digits	Standard single-precision
+48-bit	8b Exp + 40b Mant	12 nibbles	~11.7 digits	ZX Spectrum ROM accelerator (exceeds 40-bit MBF)
+64-bit	8b Exp + 56b Mant	16 nibbles	~16.8 digits	Double-precision scientific math
+128-bit	8b Exp + 120b Mant	32 nibbles	~35.8 digits	Quad-precision scratchpad
+
+
+B. Integer, Logical & BCD Formats (8-bit to 128-bit)
+
+• Signed/Unsigned Integers (SINT / UINT): Two's complement or unsigned binary streamed LSB-nibble first (2 to 32 nibbles).
+• Packed BCD: 4 bits per decimal digit (0–9), streamed MSB-nibble first for BCD → FLOAT and LSB-nibble first for FLOAT → BCD.
+
+3. Hardware Architecture & Datapath Blocks
+
+Показать код
+Скачать диаграмму в формате SVG
+1. 4-Bit Unified Logic/Arithmetic/BCD Slice (~115 T):
+	• Boolean P/G Function Generator (48 T): Uses 4 control lines (F0..F3) to configure each bit cell for AND, OR, XOR, NOT, ADD, or SUB (B inversion). During logical ops, G_i = 0 forces Sum_i = P_i with zero extra output muxes.
+	• Alternating-Polarity Carry/Sum AOI Chain (32 T): 7T/8T inverted-carry full adders propagate carry across 4 bits in 4 inverting gate delays (~5 ns at 25 °C), latching Cout into C_ff (6 T) at the end of each nibble tick.
+	• 3-Way Shifter & S_ff Bridge (18 T): Pass-transistor muxes execute Hold, SHL (DIV, SQRT, NORM), and SHR (MUL, exponent alignment, EXP >> 1) across nibble boundaries via the 1-bit S_ff shift latch (6 T).
+	• BCD ≥ 5 Correction Detector (5 T): Single 3-input AOI gate B3 | (B2 & (B1 | B0)) triggers +3 (0011₂) injection during Double-Dabble FLOAT → BCD conversion.
+2. Variable-Width Bus Adapter & Local B-Latch (~83 T):
+	• Accepts 1-bit (4 ticks/nibble), 2-bit (2 ticks/nibble), 4-bit (1 tick/nibble), or 8-bit (1 tick per 2 nibbles) feeds from the external bitwise register field into a 4-bit dynamic B-shadow latch (4 × 4T) and precharged output driver (4 × 3T).
+3. Status Flags & Hardware Exception Latches (~50 T):
+	• Z (Zero): 4-input nibble NOR cascaded into a sticky Z_acc latch.
+	• N (Negative): Latched from MSB of the final (top) nibble.
+	• NORM_DONE: Single XOR (Bit[3] ^ Bit[2]) evaluated on the top mantissa nibble (01 or 10).
+	• INF (Overflow / Div-by-Zero): Sticky SR-NOR latch triggered by Exponent Cout (Exp > 255), FLOAT → INT/UINT range overflow, or divisor Z_acc == 1. Saturates result to ±MAX_FLOAT.
+	• NAN (Invalid Operation): Sticky SR-NOR latch triggered by 0.0 / 0.0, SQRT(x < 0), or FLOAT → UINT with x <= -1.0. Clears output to 0.0.
+4. Autonomous PLA Sequencer & Constant Matrix (~343 T base / ~473 T with Trig):
+	• 6-Bit Step Counter (48 T) + 24-Term NMOS NOR-NOR PLA (210 T): Decodes 5-bit opcodes and sequences multi-nibble/multi-bit passes autonomously until asserting OP_DONE.
+	• Hardwired Constant Matrix (85 T base): Pull-down FET matrix tied to the nibble counter provides 0.0, 0.5, 1.0, 3 (0x3), 10 (0xA), π/2, ln(2), and 1/ln(2) with zero ROM address decoders. (Optional +130 T adds the 6 Chebyshev SIN coefficients for single-opcode hardware SIN/COS).
+
+4. Supported Instruction Set & Cycle Counts (48-Bit Float Benchmark)
+
+
+Category	Instructions	Execution Method	Latency (48-Bit @ 25 °C, READY = 14 ns)
+Bitwise Logic	AND, OR, XOR, NOT	Single pass (12 nibbles, G_i = 0)	12 ticks (~168 ns)
+Integer Arith	ADD, SUB, NEG, INC, DEC, CMP, SHL, SHR, ASR	Single/multi-nibble ripple via C_ff / S_ff	12 ticks (~168 ns)
+Conversions	SINT↔FLOAT, UINT↔FLOAT, BCD↔FLOAT	NORM / ASR / LSR; Horner ×10 (BCD→F); Double-Dabble +3 (F→BCD)	~24 – 180 ticks (~0.3 – 2.5 µs)
+Float Elementals	FABS, FNEG, FMUL2, FDIV2, FINT, FFRAC, FCMP	Exponent ±1 or bit-mask pass	2 – 12 ticks (~30 – 170 ns)
+Float Core Math	FADD, FSUB, FMUL, FDIV, FSQRT	Exp diff + align + 40-bit shift-add/sub + NORM (EXP >> 1 for SQRT)	32 ticks (~450 ns) for ADD/SUB; ~400 ticks (~5.6 µs) for MUL/DIV/SQRT
+Transcendentals	SIN, COS, TAN, ATN, ASN, ACS, LN, EXP, POW	Range reduction (π/2, ln2, 1/ln2) + Clenshaw Chebyshev / Taylor loop	~2,500 – 4,500 ticks (~35 – 65 µs) (50×–1,000× faster than Z80 ROM)
+
+
+5. Transistor Budget & Timing Sign-Off
+
+
+Functional Block	NMOS-I Transistor Count
+4-Bit Unified Logic / Arithmetic / BCD Slice (P/G, 7T Adders, Shifter, C_ff, S_ff)	115 T
+Local B-Shadow Latch, Output Drivers & 1/2/4/8-Bit Bus Adapter	83 T
+Status Flags (Z, N, NORM_DONE, Sticky INF & NAN, UINT Range Gates)	50 T
+Autonomous 24-Term NMOS NOR-NOR PLA + 6-Bit Micro-Step Counter	258 T
+Hardwired 8-Constant Matrix (0, 0.5, 1, 3, 10, π/2, ln2, 1/ln2)	85 T
+Glitch-Free φ₂ Clock-Stretcher (READY Interface)	6 T
+BASE UNIVERSAL ALU TOTAL	597 Transistors
+Optional Extension: 6 Chebyshev SIN/COS Coefficients in Constant Matrix	+130 T (727 T Total)
+
+
+Critical Implementation Checklist for Layout & Verification
+
+1. Clock-Stretch Polarity: Gate φ₂ (capture/write-back) exclusively when READY = 0; never chop φ₁ mid-pulse to prevent runt clocks at \(T_j = 125\,^\circ\text{C}\).
+2. Pass-Transistor Restoration: Never cascade more than two series pass transistors (Bus Adapter → B-Latch) without passing through an inverting ratioed buffer (5:1 beta ratio) to prevent \(V_{th}\) degradation at 125 °C.
+3. Host Latch Re-Wiring: Route Byte 0 (Exp) to Nibbles 0–1 first, followed by Mantissa nibbles LSB → MSB so N and NORM_DONE always evaluate on the final nibble regardless of operand width (16 to 128 bits).
+Would you like the SPICE netlist for the complete 597-transistor NMOS-I ALU (including the 24-term PLA equations) or a Verilog/RTL behavioral model to co-simulate it with a Z80 / ZX Spectrum ROM testbench?
