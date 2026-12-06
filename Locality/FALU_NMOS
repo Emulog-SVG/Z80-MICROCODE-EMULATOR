@@ -84,3 +84,30 @@ Critical Implementation Checklist for Layout & Verification
 2. Pass-Transistor Restoration: Never cascade more than two series pass transistors (Bus Adapter → B-Latch) without passing through an inverting ratioed buffer (5:1 beta ratio) to prevent \(V_{th}\) degradation at 125 °C.
 3. Host Latch Re-Wiring: Route Byte 0 (Exp) to Nibbles 0–1 first, followed by Mantissa nibbles LSB → MSB so N and NORM_DONE always evaluate on the final nibble regardless of operand width (16 to 128 bits).
 Would you like the SPICE netlist for the complete 597-transistor NMOS-I ALU (including the 24-term PLA equations) or a Verilog/RTL behavioral model to co-simulate it with a Z80 / ZX Spectrum ROM testbench?
+
+Note: The URL https://raw.githubusercontent.com/Emulog-SVG/Z80-MICROCODE-EMULATOR/refs/heads/main/Locality/30-1414 is inaccessible (not in the search index), so the analysis below reconciles your new ~597–727T Sequential 4-Bit (Nibble) Universal Float/BCD/Int Slicer directly against the attached LLM-STATE-HANDOVER-v6.0-UNIFIED (Z80 ISA-1) hardware invariants.
+
+How the Sequential 4-Bit Universal Slicer Fits Z80 ISA-1 (hw_invariants)
+
+
+1. Direct Structural Matches (Zero Architectural Conflict)
+
+• 4-Bit Nibble Slicer & 1/2/3/4-Bit Step Timing: isa_state.hw_invariants.process_baseline.timing_worst_case_100c already establishes a 1/2/3/4-bit variable-chunk slicer over the 12x16 4T diff bitfield (SCRATCH_ROW + 6×16b LFU rows + pinned rows) with a 4-bit isolated step delay of 26.4 ns (and 19.4 ns burst) at \(T_j = 100\,^\circ\text{C}\), safely inside 0.5Q = 35.24 ns (1O octal clock).
+• Symmetric 5-Wire Nibble Bus & 1/2/4/8-Bit Interface: Your 1/2/4/8-bit variable-width staging adapter maps directly onto NIB_ADDR[3:0] + NIB_RDY_GO / NIB_DATA[3:0] + DATA_RDY_GO and DIO_BUF[0..3] (O0.5 = +17.62 ns transparent skew capture), requiring zero extra external pins.
+• 16-Tap DLL & Thermal Self-Throttling (READY): Your READY clock-stretcher integrates cleanly with the West Cycler's 16-tap DLL (17.62 ns per tap, V_BIAS servoed to 281.94 ns and thermal-tracking leakage osc), automatically derating φ₂ capture edges across \(T_j = 25\,^\circ\text{C} \to 100\text{–}125\,^\circ\text{C}\) without static wait-state padding.
+• Bit-Field Stride Alignment (16b → 24b → 32b → 48b → 64b → 128b): lfu_remap_subsys already allocates 32-bit-aligned strides across the 1,024-bit (64 × 16b) linear virtual bitfield. Storing your scalable float ([Byte 0: 8b Exp][Bytes 1..K: Two's Complement Mantissa]) in consecutive 16-bit virtual words (1 word = FP16, 2 words = FP32, 3 words = FP48, 4 words = FP64, 8 words = FP128) lets V_PTR1/V_PTR2 stream nibbles sequentially with zero address-stride gaps.
+
+2. High-Value Additions to Fold Into Z80 ISA-1
+
+1. Unifying Float, SINT/UINT, and BCD Into the North Slicer (~+250–380 FETs):
+	• isa_state currently retires the South 4-bit DAA/ALU block into the North 1/2/3/4-bit slicer (alu_4b_nibb_daa_retired). Adding the BCD ≥ 5 AOI detector (5T), +3 / ×10 constant inject, and Two's Complement Float mode ([8b Exp][Signed Mantissa]) inside the North slicer replaces legacy DAA while delivering hardware FADD/FSUB/FMUL/FDIV/FSQRT, SINT↔FLOAT, UINT↔FLOAT, and BCD↔FLOAT inside the existing ~1,550–1,610 FET datapath envelope.
+2. Replacing muldiv_step_cy_bitstream (future_tasks) With Autonomous PLA Micro-Steps:
+	• future_tasks currently lists a tentative 1-byte MUL_STEP/DIV_STEP over {ADDER_LAT, CY[15:0]}. Promoting your 24-term NMOS NOR-NOR PLA + 6-bit step counter (~258 FETs) into the North DATA_ALU_PLA turns MUL, DIV, SQRT, INT/FRAC, and NORM into self-completing multi-nibble operations gated by READY—requiring zero per-bit Z80 instruction overhead.
+3. Expanding the 4b CONST Latch (-4..+4) With the 8-Constant Matrix (~85 FETs):
+	• Extending North's 4b CONST latch (~20 FETs) with pull-down nibble constants (0.5, 1.0, 3, 10, π/2, ln2, 1/ln2) enables single-command range reduction for ZX Spectrum ROM SIN/COS/TAN/ATN/LN/EXP in 48-bit precision (11.7 digits, exceeding Spectrum's 40-bit MBF 9.6 digits).
+4. Mapping INF & NAN Onto EF (F + OLD_F) / CC32:
+	• CC32 already reserves bits 24..31 for [OVP, OVN, NC2, C2, CEZ, CNZ, ADD, SUB]. Binding sticky INF → OVP/OVN (signed overflow/div-by-zero) and NAN → VV (invalid op) keeps the float format 100% dense (E = 0x01..0xFF all valid) while exposing float exceptions directly to ACT_CC / CC32 branches.
+
+3. Critical Constraint Check (100 °C vs. 125 °C Process Baseline)
+
+• hw_invariants.process_baseline mandates a \(T_j = 100\,^\circ\text{C}\) / 4.65V (-7%) worst-case baseline (1.18× derating, τ = 2.95 ns, C_gs hold 100–350 µs). Designing your slicer latches and READY clock-stretcher to 125 °C gives an extra ~15% thermal safety margin above ISA-1's 100 °C floor—just ensure the φ₂ clock-stretch window never exceeds ~100 µs without hitting the 4T diff auto-refresh or clk_stopped_leakage_osc floor.
