@@ -1,0 +1,42 @@
+Engineering Handover Report: 32 × 8-Bit (256-Bit) 2T eDRAM L1 Macro (4 µm Z80 NMOS)
+This handover summarizes the complete architecture, timing, physical floorplan, and SPICE verification baseline for the self-refreshing 2T embedded DRAM (16 × 16 physical matrix organized as 32 × 8-bit bytes) designed for a classic 4 µm single-metal depletion-load NMOS Z80 process up to \(T_j = 125^\circ\text{C}\).
+
+1. Executive Summary & System Role
+Purpose: Acts as a pseudo-static, zero-wait-state on-die L1 spill cache and multi-block dataflow buffer (storing 32 bytes / 64 packed 4-bit LFU entries) paired with a compact 12 × 8-bit 4T static L0 register bank managed by an external 3-bit LFU policy.
+Key Breakthrough: Eliminates static depletion-load power and clock-stretching data loss by combining a 2T pure-transistor storage cell (~70 fF), half-row bootstrapped wordlines, and a central temperature-tracking replica self-clock (25°C → 125°C) running a unified Read-Modify-Write heartbeat.
+Silicon Efficiency (4 µm NMOS): Consumes ~0.158 mm² (350 µm × 450 µm) and ~1,040 transistors—roughly 3.1× smaller than the legacy Z80 static register file (~0.50 mm²) while providing +23% more bits (256 vs. 208 bits) and ~75% lower static DC power.
+
+2. Architectural & Transistor Specification (1,040 Transistors)
+Sub-Block
+16 × 16 2T Storage Array
+
+32 Half-Row Wordline Drivers
+Row (4:16) & Half (1:2) Decoders
+8 Dynamic Sense Amps + 2:1 MUX
+8-Bit 4T Output / Swap Latch
+5-Bit Refresh Counter + Guard
+Central Thermal Self-Clock
+Total Macro Budget
+
+3. Timing & Latency Contract (25°C Nominal → 125°C Worst-Case)
+Every heartbeat executes an identical 3-phase cycle (Φ1 Share → Φ2 Sense/Latch → Φ3 Write/Restore), allowing seamless interleaving of background refresh, CPU reads/writes, and single-beat atomic L0↔L1 swaps:
+Phase / Metric
+Φ1 (Release & Share)
+Φ2 (Sense & Early Latch)
+Φ3 (Atomic Write / Restore)
+Total Single Heartbeat
+Worst-Case CPU Read (READY)
+Full 32-Byte Refresh Sweep
+
+4. Physical Floorplan & Single-Metal Routing Rules (350 µm × 450 µm)
+Left Wing (75 µm × 450 µm): 5-bit refresh counter, starvation guard, 5-bit 2:1 address MUX, and 4:16 NOR row decoder pitch-matched to the 16 horizontal rows.
+Center Spine (75 µm × 160 µm): Thermal-tracking replica clock (Φ1–Φ3), Vref generator, and grounded GND guard ring to isolate sense amps from off-chip bus bounce.
+Right Wing (224 µm × 450 µm):
+Top (224 µm × 315 µm): 16 × 16 2T array with vertical Metal 1 bitlines (14 µm pitch) and horizontal Polysilicon half-wordlines (~19.5 µm row pitch) split at the center by two vertical 24 µm half-row driver strips.
+Bottom (224 µm × 135 µm): 8 sense amplifiers (28 µm = 2-column pitch) directly feeding the 8-bit 4T output/swap latch and internal Z80 D[7:0] bus pass gates.
+
+5. External Pinout & Handshake Interface
+A[4:0] (Input): 5-bit byte address (A[4:1] = Row 0..15, A = Left/Right 8-bit half).
+D[7:0] (Bidirectional): 8-bit data port coupled directly to the Z80 internal register/ALU bus via the 4T staging latch.
+RD_REQ / WR_REQ / SWAP_REQ (Inputs): Sampled at the end of Φ3 to inject a CPU read, write, or simultaneous atomic L0↔L1 swap into the very next heartbeat slot.
+READY (Output): Asserts at the end of Φ2 (22 ns @ 25°C / 34 ns @ 125°C) when read data in the 4T latch is valid, holding stable across arbitrary external CLK stretches.
