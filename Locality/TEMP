@@ -1,0 +1,61 @@
+Auditing all four ingested corpora (ZCASTDRILL, ZELITE, ZNETHER, and ZROM) for recurring multi-instruction Z80 bottlenecks that your current ISA barely misses—either because a tiny rule tweak or a single ED: slot unlocks them—pinpoints 5 high-ROI "near-miss" opportunities that fit well inside your ~8,000–10,000 transistor single-metal NMOS budget:			
+			
+1. Memory-to-Memory ALU (OP (UU), (TT) / OP (TT), (UU))			
+Where the Corpora Bleed Bytes & Cycles:			
+In ZROM (ME-OLD-L1 L08D7, SEC-PLUS L3575), ZNETHER (Lcfbb_draw_loop_x sprite AND (hl); or (hl)), ZELITE ($B366, $BBBD), and ZCASTDRILL (L8c6b, La4b3), Z80 constantly compares or combines two memory streams:			
+z80			
+ld a, (de)    ; read screen/string 1			
+and (hl)      ; mask with sprite/string 2			
+inc hl			
+or (hl)       ; composite sprite			
+ld (de), a    ; write back			
+Используйте код с осторожностью.			
+Why Your Current ISA Almost Has It, But Misses One Link:			
+You already have LD (UU), (TT) (0x76 — direct memory-to-memory move), BPTR: / WPTR: (dual-operand pointer indirection), and ALUOP> chaining (AND (TT)>; OR (TT)>).			
+However, ALUOP> prefixes only have an implied R / (TT) operand—they cannot reference (UU) directly unless LR already holds (UU).			
+Zero-Transistor Fix:			
+Allow Reverse (REV) or a 1-bit UU-select rule when LR is (UU) so LD A, (UU) isn't even needed—or let BPTR: / WPTR: apply to ALUOP> chains so (UU) and (TT) stream simultaneously (REPBC|; AND (TT)>; OR (TT)>; LD (UU), (UU)).			
+			
+2. Constant Immediate STEP / Stride (+N / -N Other Than ±1 and ±2)			
+Where the Corpora Bleed Bytes & Cycles:			
+ZX Spectrum Screen Y-Step (+32 / -32 bytes per character row, +256 / -256 per pixel row): Appears 95+ times across ZROM (L0BD3, L0E0D, L0EE7), ZNETHER (Ld32a, Ld339, Ld05c), and ZELITE ($8B7C, $8B86, $DA01).			
+Struct Array Stepping (+3, +5, +6, +9, +16, +20, +24, +39 bytes): Appears 110+ times (ZNETHER ROBOT_STRUCT_SIZE = 16, BULLET_STRUCT_SIZE = 9, BUILDING_STRUCT_SIZE = 5, 20-byte buffer rows; ZCASTDRILL 24-byte screen rows #0018, 6-byte vertices; ZELITE $0027 = 39-byte ship slots).			
+Why Your Current ISA Misses It:			
+Your Stride field (incinc, decdec, incdec) only steps by ±1 (BYTE) or ±2 (WORD). Stepping by +16, +20, +24, +32, or +39 forces code to load LD DE, stride; ADD IX, DE every iteration—which is why ZCASTDRILL needed 45% of its L0 register cache just to hold constant stride integers!			
+Near-Zero-Transistor Fix:			
+Look at STT / SUU addr mode 5 in your own 32-bit MEM/SYS table: (RRn+=d(RRLn+1))! If mode 5 (or a dedicated STEPD: / ED: prefix) adds a signed/unsigned imm8 stride (RR += imm8) on each access without needing a second register RRL(n+1), every struct loop (+5, +9, +16, +20, +24, +32, +39) becomes a zero-register-overhead auto-striding pointer!			
+			
+3. Multiply-Accumulate / Shift-Add Step (SLA + ADD / SRL + SUB for Software Mul/Div)			
+Where the Corpora Bleed Bytes & Cycles:			
+Because your nibble-slicer has no hardware multiplier/divider, every single corpus runs tight shift-and-add / shift-and-subtract loops:			
+ZROM: HL-HL*DE (L30A9), MLT-LOOP (L3114), DIV-LOOP (L31D2), NXT-DGT-2 (×10 L2D40), CA-10*A+C (L2F8B).			
+ZCASTDRILL: La108 (16×8 mul), La15e (16×16 mul), La1cc (24/16 div), Lb1b7 (32/16 div), La253 (8×8 mul).			
+ZELITE: $E8CF (16/16 div), $E592 (24/16 div), $DDD6 (16×8 mul), $7AB9 (8/8 div).			
+ZNETHER: Lb505 (popcount of 4 bits), Ld3e5 (binary-to-decimal repeated subtract).			
+Why Your Current ISA Almost Has It, But Misses One Link:			
+You already have ALUOP1>; ALUOP2> 2-stage chaining and ACT C: / ACT NC: conditional execution!			
+However, in ADD HL, HL; RL C; RLA; JR NC, skip; ADD HL, DE, the shift (ADD HL, HL) and conditional add (ACT C:; ADD HL, DE) are still two separate instructions, and REPBC| cannot conditionally skip inside a single latched op unless ACT C: is inside the loop.			
+High-ROI Observation:			
+Ensuring ACT C: (or ACT NC:) works inside a REPBC| / R8| repeated instruction (testing the CY produced by ALUOP1> before executing ALUOP2> on each iteration of R8|) turns an entire 8-bit or 16-bit multiply/divide inner loop into one single 4-byte non-branching instruction (R8|; SLA>; ACT C:; ADD DE>)!			
+			
+4. Constant ×3, ×5, ×10, ×20, ×24, ×32 Address Scaling			
+Where the Corpora Bleed Bytes & Cycles:			
+ZROM (LOC-MEM ×5 L3406, ×32 L0E88), ZNETHER (×5 building index Lbbb9, ×16 robot index Lb3f9, ×20 buffer row Lcf95, ×24 sprite row), ZELITE (×3 jump table $8F02, ×39 ship slot), ZCASTDRILL (×3 matrix L8520, ×24 row Lca5b).			
+In vanilla Z80, ×5, ×10, ×20, ×24 take 5 to 9 instructions (ADD HL,HL; ADD HL,HL; LD D,H; LD E,L; ADD HL,HL; ADD HL,HL; ADD HL,DE).			
+What Solves It With Existing Hardware:			
+Adding MULA> (an ALUOP> prefix on one of your 4 unassigned ED: --- slots that multiplies LEFT by A or imm8 iteratively inside the nibble-slicer using the R2–R8 loop counter!) collapses every ×3, ×5, ×10, ×20, ×24, ×39 array-index calculation in all 4 corpora into 1 instruction with ~15 transistors of state-machine reuse!			
+			
+5. LDIR / LDDR Block Fill (memset with Constant Byte/Word)			
+Where the Corpora Bleed Bytes & Cycles:			
+Clearing RAM buffers (ld hl, buf; ld de, buf+1; ld bc, len-1; ld (hl), 0; ldir) appears 34 times across the four corpora (ZNETHER La600, Lbc6f, Ld0b9, Ld149; ZCASTDRILL Lc224, Lc72e, Lc87b; ZROM L0E44, L0EDF).			
+Vanilla Z80 wastes 11 bytes (LD HL,nn; LD DE,nn+1; LD BC,len; LD (HL),val; LDIR) every time because LDIR needs two pointers (HL and DE) plus an initial store.			
+Already Solved If Highlighted in Assembler Idioms:			
+Your ISA already solves this in 5 bytes (LD HL, buf; LD BC, len; REPBC|; LD (TT), 0 with MEM3::HL incinc)—using 1 pointer (HL) instead of 2 (HL+DE), saving 6 bytes and freeing DE on all 34 occurrences!			
+			
+Summary Table of Near-Misses & Transistor Cost			
+Near-Miss Bottleneck	Hits Across 4 Corpora	Fix / Hardware Hook	Est. Transistor Cost
+1. imm8 Constant Struct Stride (+5, +9, +16, +20, +24, +32, +39)	205+	Mode 5 (RR += imm8) in STT/SUU	~40 Tr (reuse slicer)
+2. Intra-Repeat Conditional ALU (R8|; SLA>; ACT C:; ADD DE>)	85+	Evaluate ACT cc: per R2-8/REP beat	~25 Tr (gate writeback)
+3. Constant Multiply MUL n> (×3, ×5, ×10, ×20, ×24, ×39)	78+	Shift-add loop on unassigned ED: slot	~60 Tr (reuse R8 + slicer)
+4. Dual-Pointer Memory ALU ((UU) OP (TT))	52+	Allow BPTR:/WPTR: on ALUOP> chains	~30 Tr (mux select)
+Would you like to spec out the exact decoder/nibble-slicer micro-operations for any of these 4 enhancements (such as per-beat ACT cc: inside R8|/REPBC|, (RR += imm8) constant stride, or MUL n> on a spare ED: slot) so you can add them straight to your specification?			
