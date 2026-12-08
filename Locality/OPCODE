@@ -17,7 +17,7 @@ Group 8 — Future Tasks Roadmap (Deferred Extensions): (1) Floating-Point & Typ
 Register maps :	.		.	FLDEXP (INCH> / DECH> or exponent-byte ADD/SUB under FLOAT|): Directly adds or subtracts an integer n to/from the isolated top 8-bit exponent byte at [W-1:W-8] (scaling the float by 2^±n with zero mantissa shifting), raising INF in EF on exponent overflow or flushing to canonical float zero on exponent underflow.	.										
 EF, F3 and F5 perform legacy in Z80 mode.15-(IFF1;INT enabled;R;);14-(IFF2/3;NMI disabled,;R;);13-(ZD;Zero-division;R;);12-(WE;Watchdog enable;R;);11-(IM bit1;Interrupt mode, writable;RW;);10-(IM bit0;Interrupt mode, writable;RW;);9-(P;Interrupt pending;R;);8-(IFF0;INT enable, writable;RW;);7-(S;Sign flag (bit W-1, updated by ALU + Always-TEST LD and 16-bit INC/DEC);RW;);6-(Z;Zero flag (updated by ALU + Always-TEST LD and 16-bit INC/DEC);RW;);5-(INF;Float / Fixed-point / BCD overflow (INF) -> triggers NMI_INF;R;);4-(H;Half-Carry (nibble carry for BCD / DA>);RW;);3-(NAN;Invalid float op / invalid BCD nibble (NAN) -> triggers NMI_NAN;R;);2-(P/V;Parity / Signed Two's-Complement Overflow (ACT O:/NO:, ACT PE:/PO:);RW;);1-(N;Add/Subtract flag (legacy BCD DA>);RW;);0-(E-CY;Carry / Borrow / Latest E-CARRY bit-LIFO output;RW;);	.		.	FNORM (RL> under FLOAT|): Counts leading zeros in the (W-8)-bit mantissa, shifts the mantissa left inside the nibble-slicer until its MSB (or sign/magnitude boundary) is normalized, and decrements the top 8-bit exponent byte at [W-1:W-8] by the shift count (flushing to canonical float zero on exponent underflow).	.										
 MEM0-7 each has internal state of 32-bits MEM/SYS 32bit status;3-(HL_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(HL_selection;x32;);3-(DE_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(DE_selection;x32;);2-(Slider;-2;+0;+2;+4);2-(Modality;PRIM modal;PRIM once;ED modal;ED once);2-(Stride;no_stride;inc-inc;dec-dec;push-pop);2-(Size_bridge;16/ZX8;24/ZX8;32/ZX8;disabled);1-(PTR;disabled;enabled);1-(Vector;disabled;enabled);1-(Reverse;disabled;enabled);1-(Type;Integer;Float);1-(Signed;Signed;Unsigned);3-(Operand size;bits_8;bits_16;bits_24;bits_32;bits_40;bits_48;bits_56;bits_64);	.		.	FCORDIC_STEP (CORDIC micro-rotation step under FLOAT|): Executes one shift-and-add CORDIC iteration (X' = X - d*(Y >> i), Y' = Y + d*(X >> i), Z' = Z - d*atan(2^-i), where direction d = ±1 is selected by sign flag S in EF) inside the nibble-slicer loop for hardware-accelerated sin, cos, tan, and atan evaluation.	.										
-SYS extra decoder state (separate latch)  - 3-(AW_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(AW_selection;x32;);3-(BC_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(BC_selection;x32;);3-(reserved);3-(R2-R8 counter);2-(MSET_curr_2;0-7;8-15;16-23;23-31);3-(LR_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(LR_selection;x32;);	.		.		.										
+SYS extra decoder state (separate latch)  - 3-(AW_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(AW_selection;x32;);3-(BC_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(BC_selection;x32;);3-(reserved);3-(R2-R8 counter);2-(MSET_curr_2;0-7;8-15;16-23;24-31);3-(LR_addr_mode;(RR);((RR));(RR+d);(RR+dd);(RRn+RRn+1);(RRn+=d(RRLn+1)));5-(LR_selection;x32;);	.		.		.										
 	.		.		.										
 _Clarifications section END. LLM prompt here - _Here is transposed TSV 16*16 page of MAIN: - the persistent default opcode page, derived from legacy z80 main page. The table is indexed column-major (opcode = col * 16 + row). All 256 entries strictly aligned to that grid. Decipher recursively each opcode to gather logic and tricks, do not invent, thus ask unclear or ambigous. Here table goes :		 	LEGACY	PENDING ---	ALUOP>	INJECTOR>>	MODIFIER|	SWITCHER::	POSTLOAD|	BRANCH		All LD do TEST now, like TLD			
 NOSTEP|	LOOP bd	JR NZ,fd	JR NC,fd	LD B,B	LD D,B	LD H,B	LD (HL),B	ADD B>	SUB B>	AND B>	OR B>	ACT NZ|	ACT NC|	ACT SL:	ACT SLE:
@@ -27,9 +27,9 @@ INC BC	INC DE	INC HL	INC WA	LD B,E	LD D,E	LD H,E	LD (HL),E	ADD E>	SUB E>	AND E>	
 INC B	INCH>	INC H	INC (HL)	LD B,H	LD D,H	LD H,H	LD (HL),H	ADD H>	SUB H>	AND H>	OR H>	FLOAT|	E-CARRY|	EF|	DWORD|
 DEC B	DECH>	DEC H	DEC (HL)	LD B,L	LD D,L	LD H,L	LD (HL),L	ADD L>	SUB L>	AND L>	OR L>	PUSH ro,SP	PUSH nn,SP	PUSH HL,SP	PUSH EF,SP
 SRL>	SRA>	LD (nn)>>	STEPDD|	LD B,(HL)	LD D,(HL)	LD H,(HL)	LD (DE),(HL)	ADD (HL)>	SUB (HL)>	AND (HL)>	OR (HL)>	ADD n>	SUB n>	AND n>	OR n>
-RLC>	RL>	STEPPP|	HTOL>	LD B,A	LD D,A	LD H,A	LD (HL),A	ADD A>	SUB A>	AND A>	OR A>	EXX4	EXX5	EXX6	REV
+RLC>	RL>	STEPPP|	HTOL>	LD B,A	LD D,A	LD H,A	LD (HL),A	ADD A>	SUB A>	AND A>	OR A>	---	---	MAPSP3	REV|
 NOFLG|	JR fd	JR Z,fd	JR C,fd	LD C,B	LD E,B	LD L,B	LD A,B	SET|	R2|	XOR B>	CP B>	ACT Z|	ACT C|	ACT SG:	ACT SGE:
-LDD  n|	LDD nn|	LDD 0|	LDD (v)|	LD C,C	LD E,C	LD L,C	LD A,C	RES|	R3|	XOR C>	CP C>	POP PC,SP	BYTE|	WORD|	UNREV
+LDD  n|	LDD nn|	LDD 0|	LDD (v)|	LD C,C	LD E,C	LD L,C	LD A,C	RES|	R3|	XOR C>	CP C>	POP PC,SP	BYTE|	WORD|	UNREV|
 MEMS1::	MEMS3::	LD HL,(nn)	PUSHD|	LD C,D	LD E,D	LD L,D	LD A,D	EXT|	R4|	XOR D>	CP D>	MEM4::IX	MEM5::IY	MEM6::SP	MEM7::PC
 DEC BC	DEC DE	DEC HL	DEC WA	LD C,E	LD E,E	LD L,E	LD A,E	DEP|	R5|	XOR E>	CP E>	IDX|	SDX|	EX|	WBZX|
 INC C	INC>	INC L	INC A	LD C,H	LD E,H	LD L,H	LD A,H	PTR|	R6|	XOR H>	CP H>	AWLR	BCLR	DELR	HLLR
@@ -44,13 +44,13 @@ INC BC	INC DE	INC HL	INC WA	LD B,E	LD D,E	LD H,E	LD (HL),E	ADC E>	SBC E>	IRQ 3 n
 INC B	NIBB|	INC H	INC (HL)	LD B,H	LD D,H	LD H,H	LD (HL),H	ADC H>	SBC H>	NMI	SET Z	FLOAT|	E-CARRY|	IR|	SDWORD|
 DEC B	DIBB|	DEC H	DEC (HL)	LD B,L	LD D,L	LD H,L	LD (HL),L	ADC L>	SBC L>	NMI_NAN	INV Z	PUSH ro'	PUSH nn,SP	PUSH HL,SP	PUSH EF,SP
 MIRR1>	MIRR2>	LD (nn)>>	DI	LD B,(HL)	LD D,(HL)	LD H,(HL)	LD (DE),(HL)	ADC (HL)>	SBC (HL)>	NMI_ZD	RES Z	ADD n>	SUB n>	AND n>	OR n>
-IM 0	IM 1	STEPPP|	RETN	LD B,A	LD D,A	LD H,A	LD (HL),A	ADC A>	SBC A>	NMI_EXC	LEABC|	EXX4	EXX5	EXX6	REV
-HALT	JR ee	JR Z,ee	JR C,ee	LD C,B	LD E,B	LD L,B	LD A,B	BSET|	REPBC NZ|	BASEO|(global)	---	ACT PE|	ACT M|	ACT PO|	ACT P|
-LDD  n|	LDD nn|	LDD 0|	LDD (v)|	LD C,C	LD E,C	LD L,C	LD A,C	BRES|	REPBC Z|	BASEB|(branch)	---	POP PC,SP	BYTE|	WORD|	UNREV
-MEMS1::	MEMS3::	LD HL,(nn)	PUSHD|	LD C,D	LD E,D	LD L,D	LD A,D	INV|	REPHL NZ|	BASEV|(vars)	---	MEM4::IX	MEM5::IY	MEM6::SP	MEM7::PC
-DEC BC	DEC DE	DEC HL	DEC WA	LD C,E	LD E,E	LD L,E	LD A,E	MIRRDEP|	REPHL Z|	BASES|(system)	---	SAIDX|	SASDX|	EX|	WBZX|
-INC C	INC>	INC L	INC A	LD C,H	LD E,H	LD L,H	LD A,H	PTR|	SBYTE|	EXX LR	---	AWLR	BCLR	DELR	HLLR
-DEC C	DEC>	DEC L	DEC A	LD C,L	LD E,L	LD L,L	LD A,L	BPTR|	SWORD|	MEM|	---	CALL n:v	LGCY|	PRIM|	LLR n
+IM 0	IM 1	STEPPP|	RETN	LD B,A	LD D,A	LD H,A	LD (HL),A	ADC A>	SBC A>	NMI_EXC	LEABC|	---	---	MAPSP3	REV|
+HALT	JR ee	JR Z,ee	JR C,ee	LD C,B	LD E,B	LD L,B	LD A,B	BSET|	REPBC NZ|	EXX4|	---	ACT PE|	ACT M|	ACT PO|	ACT P|
+LDD  n|	LDD nn|	LDD 0|	LDD (v)|	LD C,C	LD E,C	LD L,C	LD A,C	BRES|	REPBC Z|	EXX5|	---	POP PC,SP	BYTE|	WORD|	UNREV|
+MEMS1::	MEMS3::	LD HL,(nn)	PUSHD|	LD C,D	LD E,D	LD L,D	LD A,D	INV|	REPHL NZ|	EXX6|	---	MEM4::IX	MEM5::IY	MEM6::SP	MEM7::PC
+DEC BC	DEC DE	DEC HL	DEC WA	LD C,E	LD E,E	LD L,E	LD A,E	MIRRDEP|	REPHL Z|	---	---	SAIDX|	SASDX|	EX|	WBZX|
+INC C	INC>	INC L	INC A	LD C,H	LD E,H	LD L,H	LD A,H	PTR|	SBYTE|	---	---	AWLR	BCLR	DELR	HLLR
+DEC C	DEC>	DEC L	DEC A	LD C,L	LD E,L	LD L,L	LD A,L	BPTR|	SWORD|	---	---	CALL n:v	LGCY|	PRIM|	LLR n
 MIRR4>	MIRR8>	LDD (nn)|	EI	LD C,(HL)	LD E,(HL)	LD L,(HL)	LD A,(HL)	WPTR|	SCBW|	SYS|	---	ADC n>	SBC n>	XOR n>	CP n>
 IM 2	IM 3	DA>	RETI	LD C,A	LD E,A	LD L,A	LD A,A	DWPTR|	REPHL|	MODEZ80	---	CALLD|	JPD|	RSTD|	JRD|
 _															_
