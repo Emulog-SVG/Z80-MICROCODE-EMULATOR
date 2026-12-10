@@ -1,205 +1,293 @@
-32765	JP 33792		
-33792	DI		
-33793	LD SP,40190		
-33796	JP 34252		
-33833	DEFM "000000"		
-34252	XOR A	1	LBRO A,D,E,H,L,0,0x84,0x07,0x84,0x57
-34253	LD (33799),A	3	LD (DE),A
-34256	LD (33881),A	3	IMMB LD (HL),2
-34259	LD (33882),A	3	R4 LD (HL),A
-34262	LD (33883),A	3	SET 1:0 LD (HL),A
-34265	LD (33880),A	3	
-34268	LD A,2	2	
-34270	LD (33879),A	3	
-34273	LD HL,33884	3	
-34276	SET 0,(HL)	2	
-34278	LD HL,16384	3	MEM1::BC LDRO BC,HL,3072,16384
-34281	LD DE,16385	3	LD DE,HL
-34284	LD BC,6143	3	REPBC IMMZ LD (HL),A
-34287	LD (HL),0	2	
-34289	LDIR	2	
-34291	LD HL,40960	3	LDRO BC,HL,2048,40960
-34294	LD DE,16384	3	REPBC LD (DE),(HL)
-34297	LD BC,4096	3	
-34300	LDIR	2	
-34302	LD HL,18493	3	MEM0::WA LDRO DE,HL,33344,18493
-34305	LD DE,33344	3	RST v0
-34308	LD C,0	2	
-34310	CALL 36852	3	
-34313	LD HL,64512	3	MEM1::BC LDRO BC,DE,HL,128,22528,64512
-34316	LD DE,22528	3	REPBC LD (DE),(HL)
-34319	LD BC,256	3	
-34322	LDIR	2	
-34324	LD HL,40448	3	LDRO BC,HL,256,40448
-34327	LD BC,512	3	REPBC LD (DE),(HL)
-34330	LDIR	2	
-34332	LD BC,31	3	WBZX LDRO BC,DE,HL,16,1,31
-34335	DI	1	DI
-34336	XOR A	1	LD B,C
-34337	IN E,(C)	2	LD A,H
-34339	OR E	1	REPBC IORQ OR A,(HL)
-34340	DJNZ 34337	2	R3 RL LR
-34342	AND 32	2	
-34344	JR NZ,34351	2	
-34346	LD A,1	2	
-34348	LD (33881),A	3	LD NC (33881),E
-34351	LD IY,33902	4	LDRO IY,33902
-34355	CALL 37596	3	CALL 37596
-34358	JP NZ,34436	3	JR NZ,34436
-34361	XOR A	1	XOR A
-34362	LD (32988),A	3	LD (v1),A
-34365	LD A,(32988)	3	LD A,(v1)
-34368	LD IX,40192	4	LDRO BC,DE,IX,32,20576,40192
-34372	LD IXl,A	2	LD IXL,A
-34374	LD DE,20576	3	
-34377	LD C,32	2	
-34379	CALL 37562	3	RST v1
-34382	LD A,(32988)	3	EXT 2:1 LD A,(32988)
-34385	AND 6	2	
-34387	RRCA	1	LBRO C,D,E,H,L,0,130,0,0x48,0x3D
-34388	RRCA	1	DEP E,2:6
-34389	RRCA	1	
-34390	LD E,A	1	
-34391	LD D,130	2	
-34393	LD HL,18493	3	
-34396	LD C,0	2	
-34398	CALL 36852	3	RST v0
-34401	LD BC,100	3	LDRO BC,DE,HL,0xFF64,49150,32988
-34404	DJNZ 34404	2	REPBC NOP
-34406	DEC C	1	
-34407	JR NZ,34404	2	
-34409	LD BC,49150	3	
-34412	IN A,(C)	2	IORQ LD A,(DE)
-34414	AND 1	2	EXT A,1:0
-34416	CP 1	2	
-34418	JR NZ,34436	2	JR C,34436
-34420	LD A,(32988)	3	INC> LD A,(HL)
-34423	INC A	1	CP 224 LD (HL),A
-34424	CP 224	2	JR NZ,34365
-34426	LD (32988),A	3	
-34429	JR NZ,34365	2	
-34431	LD A,64	2	LBRO A,B,C,D,HL,64,0,10,48,33829
-34433	LD (33882),A	3	LD (33882),A
-34436	LD HL,33829	3	REPBC LD (HL),D
-34439	LD DE,33830	3	
-34442	LD BC,9	3	
-34445	LD (HL),48	2	
-34447	LDIR	2	
-34449	LD A,(33799)	3	R2 SLA LD A,(33799)
-34452	SLA A	2	ADD A,176
-34454	SLA A	2	LD H,A
-34456	ADD A,176	2	LBRO BC,DE,L,512,24064,0
-34458	LD H,A	1	REPBC LD (DE),(HL)
-34459	LD L,0	2	
-34461	LD DE,24064	3	
-34464	LD BC,512	3	
-34467	LDIR	2	LBRO BC,DE,512,32768
-34469	LD DE,32768	3	REPBC LD (DE),(HL)
-34472	LD BC,512	3	
-34475	LDIR	2	
-34477	CALL 35445	3	RST v2
-34480	LD HL,20480	3	LBRO BC,HL,2048,20480
-34483	LD DE,20481	3	REPBC IMMZ LD (HL),A
-34486	LD BC,2047	3	
-34489	LD (HL),0	2	
-34491	LDIR	2	
-34493	LD IX,32768	4	LDRO BC,DE,IX,32,20480,32768
-34497	LD C,32	2	RST v1
-34499	LD DE,20480	3	
-34502	CALL 37562	3	
-34505	LD IX,33816	4	LDRO BC,DE,IX,3,20512,33816
-34509	LD C,3	2	RST v1
-34511	LD DE,20512	3	
-34514	CALL 37562	3	
-34517	LD A,82	2	LBRO W,B,D,82,0,255
-34519	LD H,A	1	LD H,W
-34520	LD D,A	1	IMMB LD L,36
-34521	LD L,36	2	SUB (32956),36>A
-34523	LD E,37	2	INC> LD C,A
-34525	LD B,A	1	REPBC LD (HL),D
-34526	LD A,(32956)	3	INC> LD W,W
-34529	SUB 36	2	CP W> CP 86
-34531	LD C,A	1	JR NZ,34519
-34532	LD A,B	1	
-34533	LD B,0	2	
-34535	LD (HL),255	2	
-34537	LDIR	2	
-34539	INC A	1	
-34540	CP 86	2	
-34542	JR NZ,34519	2	
-34544	LD IX,33839	4	LDRO BC,DE,IX,32,20576,33839
-34548	LD DE,20576	3	RST v1
-34551	LD C,32	2	
-34553	CALL 37562	3	
-34556	LD A,(32883)	3	LD A,(32883)
-34559	LD C,254	2	Z80 OUT (254),A
-34561	OUT (C),A	2	
-34563	LD A,(33882)	3	LD A,(33882)
-34566	OR A	1	IMMB LD NZ (33882),64
-34567	JR Z,34574	2	
-34569	LD A,64	2	
-34571	LD (33882),A	3	
-34574	LD A,(33879)	3	LD A,(33879)
-34577	LD HL,20640	3	LDRO HL,20640
-34580	OR A	1	JR Z,34608
-34581	JR Z,34608	2	
-34583	LD B,A	1	WBHX LD BC,A
-34584	LD C,0	2	
-34586	PUSH HL	1	PUSH BC,HL
-34587	PUSH BC	1	
-34588	LD A,(33883)	3	BIT 2:3 LD A,(33883)
-34591	RLCA	1	
-34592	RLCA	1	
-34593	RLCA	1	
-34594	AND 96	2	
-34596	LD E,A	1	LBRO D,E,130,0
-34597	LD D,130	2	DEP E,2:5
-34599	CALL 36852	3	RST v0
-34602	POP BC	1	POP BC,HL
-34603	POP HL	1	
-34604	INC HL	1	
-34605	INC HL	1	R2 INC HL
-34606	DJNZ 34584	2	LOOP 34586
-34608	LD A,(33885)	3	CP (v7),7>A
-34611	CP 7	2	
-34613	JR NZ,34623	2	JR NZ,34623
-34615	LD DE,47840	3	LBRO C,DE,0,47840
-34618	LD C,0	2	
-34620	CALL 36852	3	RST v0
-34623	LD HL,24064	3	LDRO BC,DE,HL,256,23552,24064
-34626	LD DE,23552	3	
-34629	LD BC,512	3	
-34632	LDIR	2	REPBC LD (DE),(HL)
-34634	LD HL,28672	3	LDRO BC,DE,HL,2048,24576,28672
-34637	LD DE,24576	3	
-34640	LD BC,4096	3	
-34643	LDIR	2	REPBC LD (DE),(HL)
-34645	CALL 36111	3	CALL 36111
-34648	LD A,(33882)	3	LD A,(v2)
-34651	OR A	1	
-34652	CALL Z,35515	3	CALL Z,35515
-34655	LD A,(33882)	3	LD A,(v2)
-34658	OR A	1	
-34659	CALL Z,37434	3	CALL Z,37434
-34662	CALL 36266	3	CALL 36266
-34665	CALL 37125	3	CALL 37125
-34668	CALL 36707	3	CALL 36707
-34671	LD A,(33799)	3	CP (v0),4>A
-34674	CP 4	2	
-34676	CALL Z,36344	3	CALL Z,36344
-34679	LD A,(33799)	3	CP (v0),13>A
-34682	CP 13	2	
-34684	JP Z,36469	3	JP Z,36469
-34687	LD A,(33799)	3	
-34690	CP 8	2	CP 8>
-34692	CALL NC,36593	3	CALL NC,36593
-34695	LD A,(33799)	3	CP (v0),7>A
-34698	CP 7	2	
-34700	CALL Z,37173	3	CALL Z,37173
-34703	LD A,(33799)	3	
-34706	CP 11	2	CP 11>
-34708	CALL Z,37173	3	CALL Z,37173
-34711	LD A,(33799)	3	
-34714	CP 18	2	CP 18>
-34716	CALL Z,36211	3	CALL Z,36211
-34719	CALL 36805	3	CALL 36805
+32765	JP 33792				
+33792	DI				
+33793	LD SP,40190				
+33796	JP 34252				
+33833	DEFM "000000"				
+34252	XOR A	1	LBRO A,D,E,H,L,0,0x84,0x07,0x84,0x57	7	2B header + 5B DB: A=0, DE=33799 (0x8407), HL=33879 (0x8457)
+34253	LD (33799),A	3	LD (DE),A	1	[33799]=0 via restored 1B LD (DE),A (8B total = exact tie!)
+34256	LD (33881),A	3	IMMB LD (HL),2	3	[33879]=2 (A stays 0x00), HL->33880
+34259	LD (33882),A	3	R4 LD (HL),A	2	[33880..33883]=0 x4, HL->33884
+34262	LD (33883),A	3	SET 1:0 LD (HL),A	3	[33884]|=0x01 in place (16B total vs 26B legacy)
+34265	LD (33880),A	3			Collapsed into IMMB LD (HL),2
+34268	LD A,2	2			Collapsed into IMMB LD (HL),2
+34270	LD (33879),A	3			Collapsed into IMMB LD (HL),2
+34273	LD HL,33884	3			Collapsed into auto-stride HL->33884
+34276	SET 0,(HL)	2			Collapsed into SET 1:0 LD (HL),A
+34278	LD HL,16384	3	MEM1::BC LDRO BC,HL,3072,16384	7	1B (MEM1::BC) + 2B (LDRO+0x50) + 4B (DW 3072,16384)
+34281	LD DE,16385	3	LD DE,HL	1	DE=16384 (1B in WORD mode)
+34284	LD BC,6143	3	REPBC IMMZ LD (HL),A	3	Zero 6144B at 4T/word (12,288T)
+34287	LD (HL),0	2			Collapsed into REPBC
+34289	LDIR	2			Collapsed into REPBC
+34291	LD HL,40960	3	LDRO BC,HL,2048,40960	6	2B (LDRO+0x50) + 4B (DW 2048,40960), DE=16384
+34294	LD DE,16384	3	REPBC LD (DE),(HL)	2	Copy 4096B at 8T/word (16,384T)
+34297	LD BC,4096	3			Collapsed into REPBC
+34300	LDIR	2			Collapsed into REPBC
+34302	LD HL,18493	3	MEM0::WA LDRO DE,HL,33344,18493	7	1B (MEM0::WA) + 2B (LDRO+0x30) + 4B (DW 33344,18493)
+34305	LD DE,33344	3	RST v0	1	1B BASEB vector call to 36852 (C=0 from REPBC!)
+34308	LD C,0	2			Omitted! BC=0 from REPBC exit
+34310	CALL 36852	3			Collapsed into RST v0
+34313	LD HL,64512	3	MEM1::BC LDRO BC,DE,HL,128,22528,64512	9	1B (MEM1::BC) + 2B (LDRO+0x70) + 6B (DW 128,22528,64512)
+34316	LD DE,22528	3	REPBC LD (DE),(HL)	2	Copy 256B -> DE lands at 22784
+34319	LD BC,256	3			Collapsed into REPBC
+34322	LDIR	2			Collapsed into REPBC
+34324	LD HL,40448	3	LDRO BC,HL,256,40448	6	2B (LDRO+0x50) + 4B (DW 256,40448), DE=22784
+34327	LD BC,512	3	REPBC LD (DE),(HL)	2	Copy 512B -> 22784..23295 (46B total vs 53B legacy)
+34330	LDIR	2			Collapsed into REPBC
+34332	LD BC,31	3	WBZX LDRO BC,DE,HL,16,1,31	6	BC=0x0010, DE=0x0001 (E=1), HL=0x001F (H=0, clean port)
+34335	DI	1	DI	2	ED escape emitted automatically
+34336	XOR A	1	LD B,C	1	BC=0x1010 (4,112 iterations = 16,448T ~73 scanlines)
+34337	IN E,(C)	2	LD A,H	1	A=H=0x00 (sets LR=A)
+34339	OR E	1	REPBC IORQ OR A,(HL)	3	MAIN: 0x9F (1B) + IORQ + OR A,(HL) x4,112 on 0x001F
+34340	DJNZ 34337	2	R3 RL LR	2	R3+RL> on LR(A): bit 5 -> E-CY
+34342	AND 32	2			Collapsed into R3 RL LR
+34344	JR NZ,34351	2			Folded into LD NC
+34346	LD A,1	2			Collapsed into E=1 from WBZX LDRO 0x70
+34348	LD (33881),A	3	LD NC (33881),E	5	ACT NC + CP E> + LD (33881),A -> 19B total!
+34351	LD IY,33902	4	LDRO IY,33902	4	2B (LDRO+0x04) + 2B (DW 33902), no WORD/0xFD prefix needed
+34355	CALL 37596	3	CALL 37596	3	Called only once in corpus (no vector slot needed)
+34358	JP NZ,34436	3	JR NZ,34436	2	MAIN: biased rel8 covers -128..+382 (+78B forward!) -> 9B vs 10B legacy
+34361	XOR A	1	XOR A	1	A=0x00 (1B terminal A-implied octant)
+34362	LD (32988),A	3	LD (v1),A	2	2B BASEV vector store (or 3B LD (32988),A)
+34365	LD A,(32988)	3	LD A,(v1)	2	Loop target 34365: 2B BASEV load (or 3B LD A,(32988))
+34368	LD IX,40192	4	LDRO BC,DE,IX,32,20576,40192	8	2B (LDRO+0x68) + 6B (DW 32,20576,40192) -> C=32,DE,IX
+34372	LD IXl,A	2	LD IXL,A	1	Promoted 1B undocumented byte op (0x7B on MAIN:)
+34374	LD DE,20576	3			Collapsed into LDRO
+34377	LD C,32	2			Collapsed into LDRO
+34379	CALL 37562	3	RST v1	1	1B BASEB vector call to 37562 (6 calls in corpus)
+34382	LD A,(32988)	3	EXT 2:1 LD A,(32988)	5	Fuses bitfield extract onto load: bits 2..1 -> E-CARRY (4B via (v1))
+34385	AND 6	2			Collapsed into EXT 2:1 LD A,(32988)
+34387	RRCA	1	LBRO C,D,E,H,L,0,130,0,0x48,0x3D	7	2B header + 5B DB: C=0, D=130 (0x82), E=0, HL=18493 (0x483D)
+34388	RRCA	1	DEP E,2:6	3	Emits DEP 2:6 + LD E,E: deposits E-CARRY -> bits 7..6 of E
+34389	RRCA	1			Collapsed into EXT 2:1 + DEP E,2:6
+34390	LD E,A	1			Collapsed into DEP E,2:6
+34391	LD D,130	2			Collapsed into LBRO
+34393	LD HL,18493	3			Collapsed into LBRO
+34396	LD C,0	2			Collapsed into LBRO
+34398	CALL 36852	3	RST v0	1	1B BASEB vector call to 36852 (16B total vs 20B legacy)
+34401	LD BC,100	3	LDRO BC,DE,HL,0xFF64,49150,32988	8	Load BC=0xFF64 (65,380x), DE=49150 (0xBFFE), HL=32988 in 1 burst
+34404	DJNZ 34404	2	REPBC NOP	2	1B MAIN: REPBC(0x9F)+NOP(0x00): non-fetched 65,380x4T delay (-5B)
+34406	DEC C	1			Collapsed into REPBC NOP
+34407	JR NZ,34404	2			Collapsed into REPBC NOP
+34409	LD BC,49150	3			Collapsed into LDRO BC,DE,HL
+34412	IN A,(C)	2	IORQ LD A,(DE)	2	2B! (DE) is already (MEM), so IORQ redirects directly (-1B)
+34414	AND 1	2	EXT A,1:0	3	Extract bit 0 (ENTER key: 0=pressed, 1=released) -> E-CY
+34416	CP 1	2			Collapsed into EXT A,1:0
+34418	JR NZ,34436	2	JR C,34436	2	Skip start trigger if bit 0 == 1 (C=1, ENTER not pressed)
+34420	LD A,(32988)	3	INC> LD A,(HL)	2	Load [32988] & increment in 1 op (HL=32988)
+34423	INC A	1	CP 224 LD (HL),A	3	Fused CP n> (ALUOP>) + LD (HL),A: compares A==224 (sets Z) AND stores A->(HL)!
+34424	CP 224	2	JR NZ,34365	2	Loop back to 34365 until scroll counter reaches 224 (-4B vs legacy!)
+34426	LD (32988),A	3			Collapsed into CP 224 LD (HL),A
+34429	JR NZ,34365	2			Kept as JR NZ,34365
+34431	LD A,64	2	LBRO A,B,C,D,HL,64,0,10,48,33829	8	2B header + 6B DB: A=64, BC=10 (0x000A), D=48 ('0'), HL=33829 (0x8425)
+34433	LD (33882),A	3	LD (33882),A	3	[33882]=64 (demo mode flag)
+34436	LD HL,33829	3	REPBC LD (HL),D	3	1B REPBC + CP D> + LD (HL),A: fills 10B '0' -> 33829..33838 (14B vs 18B legacy!)
+34439	LD DE,33830	3			Collapsed into LBRO + REPBC
+34442	LD BC,9	3			Collapsed into LBRO
+34445	LD (HL),48	2			Collapsed into REPBC LD (HL),D
+34447	LDIR	2			Collapsed into REPBC LD (HL),D
+34449	LD A,(33799)	3	R2 SLA LD A,(33799)	5	Load [33799] & shift left 2x (cavern * 4) in 1 op
+34452	SLA A	2	ADD A,176	2	A = 0xB0 + cavern*4 (2B vs 3B CP H> ADD 176, and sets H from A!)
+34454	SLA A	2	LD H,A	1	H = 0xB0 + cavern*4 (3B total with ADD A,176)
+34456	ADD A,176	2	LBRO BC,DE,L,512,24064,0	7	2B header + 5B DB: BC=512, DE=24064, L=0 (keeps H intact)
+34458	LD H,A	1	REPBC LD (DE),(HL)	2	Copy 512B cavern defs -> 24064..24575 (HL+=512)
+34459	LD L,0	2			Collapsed into LBRO BC,DE,L
+34461	LD DE,24064	3			Collapsed into LBRO BC,DE,L
+34464	LD BC,512	3			Collapsed into REPBC LD (DE),(HL)
+34467	LDIR	2	LBRO BC,DE,512,32768	6	2B header + 4B DB: BC=512, DE=32768; HL already points at +512
+34469	LD DE,32768	3	REPBC LD (DE),(HL)	2	Copy next 512B cavern tiles -> 32768..33279
+34472	LD BC,512	3			Collapsed into REPBC LD (DE),(HL)
+34475	LDIR	2			1B BASEB vector call to 35445 (cavern renderer)
+34477	CALL 35445	3	RST v2	1	2B header + 4B DB: BC=2048, HL=20480
+34480	LD HL,20480	3	LBRO BC,HL,2048,20480	6	Zeroes 2048B (lower third of screen) -> 37B vs 44B legacy (-7B)
+34483	LD DE,20481	3	REPBC IMMZ LD (HL),A	3	Collapsed into LBRO BC,HL
+34486	LD BC,2047	3			Collapsed into REPBC IMMZ LD (HL),A
+34489	LD (HL),0	2			Collapsed into REPBC IMMZ LD (HL),A
+34491	LDIR	2			
+34493	LD IX,32768	4	LDRO BC,DE,IX,32,20480,32768	8	2B (LDRO+0x68) + 6B (DW 32,20480,32768) -> C=32, DE=20480, IX=32768
+34497	LD C,32	2	RST v1	1	1B BASEB vector call to 37562 (cavern name print)
+34499	LD DE,20480	3			Collapsed into LDRO BC,DE,IX
+34502	CALL 37562	3			Collapsed into RST v1
+34505	LD IX,33816	4	LDRO BC,DE,IX,3,20512,33816	8	2B (LDRO+0x68) + 6B (DW 3,20512,33816) -> C=3, DE=20512, IX=33816
+34509	LD C,3	2	RST v1	1	1B BASEB vector call to 37562 ("AIR" label print)
+34511	LD DE,20512	3			Collapsed into LDRO BC,DE,IX
+34514	CALL 37562	3			Collapsed into RST v1
+34517	LD A,82	2	LBRO W,B,D,82,0,255	5	2B header + 3B DB: W=82 (row counter), B=0, D=255 (fill byte)
+34519	LD H,A	1	LD H,W	2	LDRR (0xF3, 0x60 = 2B! W is not in 0x40..0x7F): 27B total vs 33B legacy (-6B)
+34520	LD D,A	1	IMMB LD L,36	3	L = 36 (0x24, left edge of air bar)
+34521	LD L,36	2	SUB (32956),36>A	5	SUB n> (2B) + LD A,(32956) (3B) -> A=[32956]-36
+34523	LD E,37	2	INC> LD C,A	2	C = ([32956]-36)+1 (exact LDIR BC+1 count; B stays 0!)
+34525	LD B,A	1	REPBC LD (HL),D	3	Fills 1 scanline row of air bar & advances L (BC exits at 0!)
+34526	LD A,(32956)	3	INC> LD W,W	2	Step W++ (82 -> 83 -> 84 -> 85 -> 86)
+34529	SUB 36	2	CP W> CP 86	3	Compare W == 86 (sets Z=1 after 4 rows: 82, 83, 84, 85)
+34531	LD C,A	1	JR NZ,34519	2	Repeats exact 4 times -> 26B total vs 33B legacy (-7B!)
+34532	LD A,B	1			Omitted!
+34533	LD B,0	2			Collapsed into LBRO W,B,D
+34535	LD (HL),255	2			Collapsed into REPBC LD (HL),D
+34537	LDIR	2			Collapsed into REPBC LD (HL),D
+34539	INC A	1			Collapsed into INC> LD W,W
+34540	CP 86	2			Collapsed into CP W> CP 86
+34542	JR NZ,34519	2			Kept as JR NZ,34519
+34544	LD IX,33839	4	LDRO BC,DE,IX,32,20576,33839	8	2B (LDRO+0x68) + 6B (DW 32,20576,33839) -> C=32, DE=20576, IX=33839
+34548	LD DE,20576	3	RST v1	1	1B BASEB vector call to 37562 (status line print)
+34551	LD C,32	2			Collapsed into LDRO BC,DE,IX
+34553	CALL 37562	3			Collapsed into RST v1
+34556	LD A,(32883)	3	LD A,(32883)	3	Load cavern border color from [32883]
+34559	LD C,254	2	Z80 OUT (254),A	3	Z80 ONCE-er + OUT (254),A = 3B vs 4B (LD C,254 + OUT (C),A)!
+34561	OUT (C),A	2			Collapsed into Z80 OUT (254),A
+34563	LD A,(33882)	3	LD A,(33882)	3	Load demo/attract timer [33882] (Always-TEST sets Z!)
+34566	OR A	1	IMMB LD NZ (33882),64	6	Omitted OR A (Always-TEST sets Z!) + ACT NZ + IMMB + LD (33882),A + nn + 64
+34567	JR Z,34574	2			Folded into IMMB LD NZ (33882),64
+34569	LD A,64	2			Collapsed into IMMB LD NZ (33882),64
+34571	LD (33882),A	3			Collapsed into IMMB LD NZ (33882),64
+34574	LD A,(33879)	3	LD A,(33879)	3	Load remaining lives from [33879] (Always-TEST sets Z!)
+34577	LD HL,20640	3	LDRO HL,20640	4	HL=20640 (0x50A0, bottom-left screen pos for lives icons)
+34580	OR A	1	JR Z,34608	2	Omitted OR A! LDRO preserves Z flag set by LD A,(33879)!
+34581	JR Z,34608	2			Kept as JR Z,34608
+34583	LD B,A	1	WBHX LD BC,A	2	B=A, C=0x00 via WBHX high-byte extend
+34584	LD C,0	2			
+34586	PUSH HL	1	PUSH BC,HL	2	Canonical sweep BC then HL (omits ,SP)
+34587	PUSH BC	1			
+34588	LD A,(33883)	3	BIT 2:3 LD A,(33883)	4	Extract bits [4:3] into A[1:0]
+34591	RLCA	1		4	Load D=130, E=0
+34592	RLCA	1		2	Deposit A[1:0] into E[6:5]
+34593	RLCA	1		1	CALL 36852 via BASEB v0
+34594	AND 96	2		2	Reversed sweep HL then BC (omits ,SP)
+34596	LD E,A	1	LBRO D,E,130,0	2	Advance HL by 2
+34597	LD D,130	2	DEP E,2:5	2	Biased rel8 loop back to loop top (B--, NZ)
+34599	CALL 36852	3	RST v0		
+34602	POP BC	1	POP BC,HL		
+34603	POP HL	1			
+34604	INC HL	1			
+34605	INC HL	1	R2 INC HL		
+34606	DJNZ 34584	2	LOOP 34586		
+34608	LD A,(33885)	3	CP (v7),7>A	4	Load cheat index (33885) via BASEV v7
+34611	CP 7	2			CP 7> terminated on LD A,A (3B)
+34613	JR NZ,34623	2	JR NZ,34623	2	Skip boot sprite if not 7
+34615	LD DE,47840	3	LBRO C,DE,0,47840	4	Set DE=47840 (C already 0 from loop)
+34618	LD C,0	2		1	CALL 36852 (sprite plotter) via BASEB v0
+34620	CALL 36852	3	RST v0	9	Switch WORD mode; 256 words (512B) attr copy
+34623	LD HL,24064	3	LDRO BC,DE,HL,256,23552,24064	2	16-bit bulk copy 24064->23552 (2T/byte)
+34626	LD DE,23552	3		8	2048 words (4096B) screen buffer copy
+34629	LD BC,512	3		2	16-bit bulk copy 28672->24576 (2T/byte)
+34632	LDIR	2	REPBC LD (DE),(HL)	4	Restore BYTE mode and call conveyor updater
+34634	LD HL,28672	3	LDRO BC,DE,HL,2048,24576,28672		
+34637	LD DE,24576	3			
+34640	LD BC,4096	3			
+34643	LDIR	2	REPBC LD (DE),(HL)		
+34645	CALL 36111	3	CALL 36111		
+34648	LD A,(33882)	3	LD A,(v2)	2	Load demo timer (33882) via BASEV v2; Always-TEST sets Z
+34651	OR A	1		4	Native ACT Z + CALL nn (1B + 3B = 4B; preferred over Z80|)
+34652	CALL Z,35515	3	CALL Z,35515	2	Reload demo timer (33882) via BASEV v2; Always-TEST sets Z
+34655	LD A,(33882)	3	LD A,(v2)	4	Native ACT Z + CALL nn (1B + 3B = 4B; preferred over Z80|)
+34658	OR A	1		3	Direct 3-byte CALL nn (slot 0xFD reassigned from LLR n)
+34659	CALL Z,37434	3	CALL Z,37434	3	Direct 3-byte CALL nn
+34662	CALL 36266	3	CALL 36266	3	Direct 3-byte CALL nn
+34665	CALL 37125	3	CALL 37125		
+34668	CALL 36707	3	CALL 36707		
+34671	LD A,(33799)	3	CP (v0),4	3	Direct 3-byte CP (v),n (0xEC + v0 + 4): compares room (33799) with 4 without clobbering A
+34674	CP 4	2			
+34676	CALL Z,36344	3	CALL Z,36344	4	ACT Z + CALL nn (Eugene handler; 1 call site -> direct nn)
+34679	LD A,(33799)	3	CP (v0),13	3	Direct 3-byte CP (v),n (0xEC + v0 + 13): unaffected even if 36344 ran
+34682	CP 13	2			
+34684	JP Z,36469	3	JP Z,36469	4	ACT Z + JP nn (+1785B forward exceeds MAIN: JR +382B window; exits if Z)
+34687	LD A,(33799)	3	CP (v0),8	3	Direct 3-byte CP (v),n (0xEC + v0 + 8): same 3B cost as CP A,8 with zero A-dependency
+34690	CP 8	2			
+34692	CALL NC,36593	3	CALL NC,36593	4	ACT NC + CALL nn (vertical guardians for rooms >= 8)
+34695	LD A,(33799)	3	CP (v0),7	3	Direct 3-byte CP (v),n (0xEC + v0 + 7): no A reload needed after 36593
+34698	CP 7	2			
+34700	CALL Z,37173	3	CALL Z,v4	3	ACT Z + CALL v4 (37173 called twice at 34700 & 34708 -> saturated BASEB v4)
+34703	LD A,(33799)	3	CP (v0),11	3	Direct 3-byte CP (v),n (0xEC + v0 + 11): same 3B cost as CP A,11, immune to v4 clobber
+34706	CP 11	2			
+34708	CALL Z,37173	3	CALL Z,v4	3	ACT Z + CALL v4 (2nd call to 37173 via BASEB v4; breaks even & saves 2B total)
+34711	LD A,(33799)	3	CP (v0),18	3	Direct 3-byte CP (v),n (0xEC + v0 + 18): same 3B cost as CP A,18, immune to v4 clobber
+34714	CP 18	2			
+34716	CALL Z,36211	3	CALL Z,36211	4	ACT Z + CALL nn (Solar Power Generator room 18; 1 call site -> direct nn)
+34719	CALL 36805	3	CALL 36805	3	Direct 3-byte CALL nn (portal draw & check; 1 call site -> no v-vector)
+34722	LD HL,24576				
+34725	LD DE,16384				
+34728	LD BC,4096				
+34731	LDIR				
+34733	LD A,(33880)	3	LD A,(v23)	2	MEM0 Vector=1 load: fetches flash counter (33880) via v23; Always-TEST sets Z flag
+34736	OR A	1			Stripped: Global Always-TEST on LD A,(v23) already sets Z flag
+34737	JR Z,34760	2	JR Z,34760	2	Biased MAIN: JR Z,fd (+9B forward within [-128..+382] window)
+34739	DEC A	1	DEC> LD (v23),A	3	Fused DEC> + LD (v23),A: decrements A, writes back (33880), & keeps A = new count
+34740	LD (33880),A	3			
+34743	RLCA	1	R3 RLC>	2	R3 (0x99) + RLC> (0x07) ALUOP> chain: rotates A left 3x into AND 56>
+34744	RLCA	1	AND 56>LD A,A	3	AND n> (0xE6 + 56) terminated by LD A,A (0x7F): masks PAPER bits [5:3] into A (5B total)
+34745	RLCA	1			
+34746	AND 56	2			
+34748	LD HL,23552	3	LDRO BC,HL,512,23552	6	MEM0 already has BYTE + inc-inc + HL=HL; loads BC=512, HL=23552 (no MEM* switch needed)
+34751	LD DE,23553	3		2	BYTE-mode REPBC saturates 16-bit bus (2T/byte) with exact 512B count
+34754	LD BC,511	3			
+34757	LD (HL),A	2			
+34758	LDIR	2	REPBC LD (HL),A		
+34760	LD HL,23552	3	LDRO BC,DE,HL,512,22528,23552	8	Switches MEM0->MEM3 (Vector=0) once at merge point & loads BC=512, DE=22528, HL=23552
+34763	LD DE,22528	3		2	BYTE-mode REPBC saturates 16-bit bus (2T/byte): copies 512B attributes to screen
+34766	LD BC,512	3			
+34769	LDIR	2	REPBC LD (DE),(HL)		
+34771	LD IX,33833	4	LDRO BC,DE,IX,6,20602,33833	8	Sweeps BC=6 (sets C=6, B=0), DE=20602 (HUD score addr), IX=33833 (score string)
+34775	LD DE,20602	3	RST v1	1	1-byte vector call via BASEB v1 -> 37562 (PRINT_TILES_8X8; 9 calls in ZMANIC)
+34778	LD C,6	2			
+34780	CALL 37562	3			
+34783	LD IX,33823	4	LDRO BC,DE,IX,6,20587,33823	8	Sweeps BC=6 (37562 decremented C to 0), DE=20587 (HUD hi-score addr), IX=33823
+34787	LD DE,20587	3	RST v1	1	1-byte vector call via BASEB v1 -> 37562 (PRINT_TILES_8X8)
+34790	LD C,6	2			
+34792	CALL 37562	3			
+34795	CALL 35388	3	RST v3	1	1-byte vector call via BASEB v3 -> 35388 (AIR_SUPPLY_TICK; 6 calls in ZMANIC)
+34798	JP Z,35071	3	JR Z,ee	4	ED| (1B) + ACT Z| (1B) + JR rel16 (+269B forward; 35071 is 3x target or +269B PIC rel16)
+34801	LD BC,65278	3	LBRO HL,D,E,B,65278,127,253,2	7	Preloads HL=0xFEFE (port 0xFE) & row high-bytes D=127, E=253, B=2 in one 7B burst
+34804	IN A,(C)	2	IORQ LD A,(HL)	2	IORQ| (auto-disarms stride) + LD A,(HL): reads CAPS SHIFT..V row into A
+34806	LD E,A	1	LD H,D	1	Sets HL=0x7FFE (SPACE..B row) while A preserves first port reading
+34807	LD B,127	2			
+34809	IN A,(C)	2	IORQ AND 1> OR A,(HL)	4	Fused IORQ| + AND 1> + OR A,(HL): reads port 0x7FFE, ORs with A, & masks bit 0
+34811	OR E	1			
+34812	AND 1	2			
+34814	JP Z,34252	3	JR Z,ee	4	ED| (1B) + ACT Z| (1B) + JR rel16 (-566B backward to 34252 restart)
+34817	LD B,253	2	LD H,E	1	Sets HL=0xFDFE (A..G row; 'A' = pause key) without immediate load
+34819	IN A,(C)	2	IORQ AND 31> LD A,(HL)	4	Fused IORQ| + AND 31> + LD A,(HL): reads port 0xFDFE & masks lower 5 bits into A
+34821	AND 31	2			
+34823	CP 31	2	CP A,31	3	CP 31> (2B) + LD A,A (1B): checks if any key pressed in A..G row
+34825	JR Z,34837	2	JR Z,34837	2	Biased MAIN: JR Z,fd (+9B forward within [-128..+382] window)
+34827	LD B,2	2	LD H,B	1	Sets HL=0x02FE (high-address port poll waiting for key release)
+34829	IN A,(C)	2	IORQ AND 31> LD A,(HL)	4	Fused IORQ| + AND 31> + LD A,(HL): reads port (HL) & masks lower 5 bits into A
+34831	AND 31	2			
+34833	CP 31	2	CP A,31	3	CP 31> (2B) + LD A,A (1B): checks if key is still held down
+34835	JR Z,34827	2	JR Z,34827	2	Biased MAIN: JR Z,fd (-11B backward within [-128..+382] window)
+34837	LD A,(32875)	3	CP (v6),255	3	Direct 3B CP (v),n (0xEC + v6 + 255): tests death state (32875)==255 without touching A
+34840	CP 255	2			
+34842	JP Z,35071	3	JR Z,ee	4	ED| (1B) + ACT Z| (1B) + JR rel16 (+225B forward to 35071 death handler)
+34845	LD B,191	2	LBRO BC,HL,49150,33884	6	Loads BC=0xBFFE (H..ENTER row, port 0xFE) & HL=33884 (pause/mute flags) in 6B
+34847	LD HL,33884	3		4	Fused IORQ| + AND 31> + LD A,(BC): reads H..ENTER row & masks lower 5 bits
+34850	IN A,(C)	2	IORQ AND 31> LD A,(BC)	3	CP 31> (2B) + LD A,A (1B): checks if any key in H..ENTER row is pressed
+34852	AND 31	2		2	Biased MAIN: JR Z,fd (+10B forward to 34868 RES 0,(HL) within [-128..+382] window)
+34854	CP 31	2	CP A,31		
+34856	JR Z,34868	2	JR Z,34868	2	Biased MAIN: JR Z,fd (+9B forward to 34868 RES 0,(HL))
+34858	BIT 0,(HL)	2	NOSTEP BIT 1:0 LD A,(HL)	3	NOSTEP| + BIT 1:0 + LD A,(HL): tests bit 0 (pause latch) into Z without incrementing HL
+34860	JR NZ,34870	2	JR NZ,34870	2	Biased MAIN: JR NZ,fd (+6B forward to 34870)
+34862	LD A,(HL)	1			
+34863	XOR 3	2			
+34865	LD (HL),A	1	NOSTEP XOR 3> LD (HL),A	3	Fused NOSTEP| + XOR 3> + LD (HL),A: toggles pause/mute bits [1:0] in place at (33884)
+34866	JR 34870	2	JR 34870	2	Biased MAIN: JR fd (+2B forward to 34870, skipping RES 0,(HL))
+34868	RES 0,(HL)	2	RES 1:0 LD (HL),A	3	RES 1:0 (2B) + LD (HL),A (1B): clears pause bit 0 at (33884) (HL auto-increments safely after)
+34870	BIT 1,(HL)	2	BIT 1:1 LD A,(33884)	5	BIT 1:1 (2B) + LD A,(nn) (3B): tests mute bit 1 directly at (33884) regardless of whether 34868 ran
+34872	JR NZ,34911	2	JR NZ,34911	2	Biased MAIN: JR NZ,fd (+31B forward to 34911 within [-128..+382] window)
+34874	LD A,(33883)	3	INC> LD A,(v18)	3	INC> (1B) + LD A,(v18) (2B): loads music index (33883) via v18 & increments A in one pass
+34877	INC A	1	LD (v18),A	2	Stores incremented music index back to (33883) via v18
+34878	LD (33883),A	3			
+34881	AND 126	2	BIT A,6:1	3	BIT 6:1 (2B) + LD A,A (1B): extracts bits [6:1] right-aligned (replaces AND 126 + RRCA)
+34883	RRCA	1			
+34884	LD E,A	1	LBRO BC,D,E,HL,3,0,0,34188	8	Preloads BC=3 (0x0003), D=0, E=0, HL=34188 (music table base) in one 8B burst
+34885	LD D,0	2	LD E,A	1	Places extracted 6-bit note offset into E (DE = 0x00:offset)
+34887	LD HL,34188	3	ADD HL,DE	1	1-byte 16-bit pointer add HL <- 34188 + DE
+34890	ADD HL,DE	1			
+34891	LD A,(32883)	3	LD A,(v11)	2	Loads cavern border color (32883) via v11
+34894	LD E,(HL)	1	NOSTEP LD E,(HL)	2	NOSTEP| (1B) + LD E,(HL) (1B): loads initial note half-period into E without advancing HL
+34895	LD BC,3	3			Already preloaded BC=3 in LBRO at 34884
+34898	OUT (254),A	2	Z80 OUT (254),A	3	Z80| (1B) + legacy OUT (254),A (2B): drives speaker + border color
+34900	DEC E	1	DEC E	1	1-byte decrement of note half-period counter E
+34901	JR NZ,34906	2	JR NZ,34906	2	Biased MAIN: JR NZ,fd (+4B forward to DJNZ 34898)
+34903	LD E,(HL)	1	NOSTEP LD E,(HL)	2	NOSTEP| + LD E,(HL): reloads note half-period without incrementing HL
+34904	XOR 24	2	XOR 24>LD A,A	3	XOR n> (2B) + LD A,A (1B): toggles speaker EAR/MIC bits [4:3]
+34906	DJNZ 34898	2	LOOP 34898	2	
+34908	DEC C	1	DEC C	1	1-byte outer duration counter decrement
+34909	JR NZ,34898	2	JR NZ,34898	2	Biased MAIN: JR NZ,fd (-15B backward to 34898 within [-128..+382] window)
