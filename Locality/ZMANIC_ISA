@@ -261,33 +261,65 @@
 34850	IN A,(C)	2	IORQ AND 31> LD A,(BC)	3	CP 31> (2B) + LD A,A (1B): checks if any key in H..ENTER row is pressed
 34852	AND 31	2		2	Biased MAIN: JR Z,fd (+10B forward to 34868 RES 0,(HL) within [-128..+382] window)
 34854	CP 31	2	CP A,31		
-34856	JR Z,34868	2	JR Z,34868	2	Biased MAIN: JR Z,fd (+9B forward to 34868 RES 0,(HL))
-34858	BIT 0,(HL)	2	NOSTEP BIT 1:0 LD A,(HL)	3	NOSTEP| + BIT 1:0 + LD A,(HL): tests bit 0 (pause latch) into Z without incrementing HL
+34856	JR Z,34868	2	JR Z,34868	2	Biased MAIN: JR Z,fd (+7B forward to 34868 RES 1:0 LD (HL),A)
+34858	BIT 0,(HL)	2	BIT 1:0 LD A,(HL)	3	BIT_OP auto-disarms stride: tests bit 0 of (33884) into Z with HL pinned
 34860	JR NZ,34870	2	JR NZ,34870	2	Biased MAIN: JR NZ,fd (+6B forward to 34870)
-34862	LD A,(HL)	1			
-34863	XOR 3	2			
-34865	LD (HL),A	1	NOSTEP XOR 3> LD (HL),A	3	Fused NOSTEP| + XOR 3> + LD (HL),A: toggles pause/mute bits [1:0] in place at (33884)
-34866	JR 34870	2	JR 34870	2	Biased MAIN: JR fd (+2B forward to 34870, skipping RES 0,(HL))
-34868	RES 0,(HL)	2	RES 1:0 LD (HL),A	3	RES 1:0 (2B) + LD (HL),A (1B): clears pause bit 0 at (33884) (HL auto-increments safely after)
-34870	BIT 1,(HL)	2	BIT 1:1 LD A,(33884)	5	BIT 1:1 (2B) + LD A,(nn) (3B): tests mute bit 1 directly at (33884) regardless of whether 34868 ran
-34872	JR NZ,34911	2	JR NZ,34911	2	Biased MAIN: JR NZ,fd (+31B forward to 34911 within [-128..+382] window)
-34874	LD A,(33883)	3	INC> LD A,(v18)	3	INC> (1B) + LD A,(v18) (2B): loads music index (33883) via v18 & increments A in one pass
-34877	INC A	1	LD (v18),A	2	Stores incremented music index back to (33883) via v18
-34878	LD (33883),A	3			
-34881	AND 126	2	BIT A,6:1	3	BIT 6:1 (2B) + LD A,A (1B): extracts bits [6:1] right-aligned (replaces AND 126 + RRCA)
-34883	RRCA	1			
-34884	LD E,A	1	LBRO BC,D,E,HL,3,0,0,34188	8	Preloads BC=3 (0x0003), D=0, E=0, HL=34188 (music table base) in one 8B burst
-34885	LD D,0	2	LD E,A	1	Places extracted 6-bit note offset into E (DE = 0x00:offset)
-34887	LD HL,34188	3	ADD HL,DE	1	1-byte 16-bit pointer add HL <- 34188 + DE
-34890	ADD HL,DE	1			
-34891	LD A,(32883)	3	LD A,(v11)	2	Loads cavern border color (32883) via v11
-34894	LD E,(HL)	1	NOSTEP LD E,(HL)	2	NOSTEP| (1B) + LD E,(HL) (1B): loads initial note half-period into E without advancing HL
-34895	LD BC,3	3			Already preloaded BC=3 in LBRO at 34884
-34898	OUT (254),A	2	Z80 OUT (254),A	3	Z80| (1B) + legacy OUT (254),A (2B): drives speaker + border color
-34900	DEC E	1	DEC E	1	1-byte decrement of note half-period counter E
-34901	JR NZ,34906	2	JR NZ,34906	2	Biased MAIN: JR NZ,fd (+4B forward to DJNZ 34898)
-34903	LD E,(HL)	1	NOSTEP LD E,(HL)	2	NOSTEP| + LD E,(HL): reloads note half-period without incrementing HL
-34904	XOR 24	2	XOR 24>LD A,A	3	XOR n> (2B) + LD A,A (1B): toggles speaker EAR/MIC bits [4:3]
-34906	DJNZ 34898	2	LOOP 34898	2	
-34908	DEC C	1	DEC C	1	1-byte outer duration counter decrement
-34909	JR NZ,34898	2	JR NZ,34898	2	Biased MAIN: JR NZ,fd (-15B backward to 34898 within [-128..+382] window)
+34862	LD A,(HL)	1			INV_OP auto-disarms stride: toggles bits [1:0] (XOR 3) in place at (33884), HL stays 33884
+34863	XOR 3	2			Collapsed into INV 2:0 LD (HL),A
+34865	LD (HL),A	1	INV 2:0 LD (HL),A	3	Collapsed into INV 2:0 LD (HL),A
+34866	JR 34870	2	JR 34870	2	Biased MAIN: JR fd (+2B forward to 34870, skipping RES 1:0 LD (HL),A)
+34868	RES 0,(HL)	2	RES 1:0 LD (HL),A	3	RES_OP auto-disarms stride: clears bit 0 at (33884) with HL pinned (-2B saved vs 34858..34870!)
+34870	BIT 1,(HL)	2	BIT 1:1 LD A,A	3	BIT_OP auto-disarms stride: HL still points to 33884 across both branches!
+34872	JR NZ,34911	2	JR NZ,34911	2	Biased MAIN: JR NZ,fd (+28B forward to 34911 within [-128..+382] window)
+34874	LD A,(33883)	3	FL INC> LD A,(v18)	4	FL| + INC> + LD A,(v18): loads, increments A, & flushes back to (v18) (-3B)
+34877	INC A	1			Collapsed into FL INC> LD A,(v18)
+34878	LD (33883),A	3			Collapsed into FL INC> LD A,(v18)
+34881	AND 126	2	AND 126> RRC	3	AND n> (2B) + RRC> (1B, auto-promotes as 2nd ALUOP> on LR=A): masks & shifts right in 3B
+34883	RRCA	1			Collapsed into AND 126> RRC
+34884	LD E,A	1	LBRO BC,HL,D,E,3,34188,24,254	8	2B header + 6B DB: BC=3, HL=34188, D=24 (EAR/MIC toggle), E=254 (ULA port 0xFE)
+34885	LD D,0	2	REV WBZX ADD HL,A	1	16-bit HL += 0x00:A with carry into H (or 2B MEMk:: ADD HL,A via WORD+REV+WBZX ONCE-er!)
+34887	LD HL,34188	3	LD A,(v11)	2	Loads cavern border color [32883] via v11
+34890	ADD HL,DE	1			Collapsed into WORD REV WBZX ADD HL,A
+34891	LD A,(32883)	3			Collapsed into LD A,(v11)
+34894	LD E,(HL)	1	LD L,(HL)	1	Loads note half-period into L (becomes reload register; no NOSTEP needed!)
+34895	LD BC,3	3	LD H,L	1	Copies reload period L into live down-counter H (BC=3 already loaded)
+34898	OUT (254),A	2	IORQ LD (DE),A	2	IORQ| + 1B LD (DE),A: writes A to port DE (0x18FE -> ULA 0xFE) without Z80|
+34900	DEC E	1	DEC H	1	1-byte decrement of live half-period counter H
+34901	JR NZ,34906	2	JR NZ,34906	2	Biased MAIN: JR NZ,fd (+3B forward to LOOP 34898)
+34903	LD E,(HL)	1	LD H,L	1	1-byte reload of H from L (no memory read or NOSTEP needed!)
+34904	XOR 24	2	XOR A,D	1	1-byte register XOR A,D (D=24) toggles speaker EAR/MIC bits [4:3] (-2B vs XOR 24>)
+34906	DJNZ 34898	2	LOOP 34898	2	Biased MAIN: LOOP bd (-10B): B--, branches NZ; on Z exit executes DEC C & updates EF flags
+34908	DEC C	1	JR NZ,34898	2	Biased MAIN: JR NZ,fd (-12B): tests Z flag set by LOOP's DEC C on exit (-1B saved!)
+34909	JR NZ,34898	2			Collapsed into LOOP 34898 + JR NZ,34898
+34911	LD A,(33882)	3	LD A,(IY'+31)	2	Load demo timer [33882] via IY' (33851+31); Global Always-TEST sets Z flag
+34914	OR A	1	JR Z,34948	2	Omitted OR A (Always-TEST set Z); biased MAIN: JR Z,fd (+21B forward to 34948)
+34915	JR Z,34948	2	FL DEC> LD A,(IY'+31)	4	FL| (1B) + DEC> (1B) + LD A,(IY'+31) (2B): decrements A, sets Z, & flushes back to [33882]
+34917	DEC A	1	LD Z PC,v7	3	ACT Z (1B) + LD PC,v7 (2B): jumps to 35071 via BASEB v7 if demo timer expired (-1B vs rel16)
+34918	JP Z,35071	3			Collapsed into LD Z PC,v7
+34921	LD (33882),A	3			Collapsed into FL DEC> LD A,(IY'+31)
+34924	LD BC,254	3	LBRO BC,D,E,254,247,31	7	Preloads BC=0x00FE (all rows, port 0xFE), D=247 (row 1..5), E=31 (Kempston port 0x001F!)
+34927	IN A,(C)	2	IORQ AND 31> LD A,(BC)	4	IORQ| + AND 31> + LD A,(BC): polls all keyboard rows & masks bits [4:0]
+34929	AND 31	2			Collapsed into IORQ AND 31> LD A,(BC)
+34931	CP 31	2	CP A,31	3	CP 31> (2B) + LD A,A (1B): checks if any key was pressed during demo
+34933	JP NZ,34252	3	LD NZ PC,v9	3	ACT NZ (1B) + LD PC,v9 (2B): restarts game at 34252 via BASEB v9 (-1B vs rel16)
+34936	LD A,(33881)	3	LD A,(IY'+30)	2	Load Kempston joystick flag [33881] via IY' (33851+30); Always-TEST sets Z
+34939	OR A	1	JR Z,34948	2	Omitted OR A; biased MAIN: JR Z,fd (+6B forward to 34948)
+34940	JR Z,34948	2	IORQ LD A,(DE)	2	IORQ| + LD A,(DE): reads Kempston port DE=0x001F (D=0x00 from LBRO, E=31!); Always-TEST sets Z!
+34942	IN A,(31)	2	LD NZ PC,v9	3	Omitted OR A (Always-TEST on IORQ LD A,(DE) set Z!); jumps to 34252 via BASEB v9
+34944	OR A	1			Stripped: Global Always-TEST on IORQ LD A,(DE) already sets Z flag
+34945	JP NZ,34252	3			Collapsed into LD NZ PC,v9
+34948	LD BC,61438	3	IMMB LD B,239	2	Sets BC=0xEFFE (6..0 row, port 0xFE; C already 0xFE from 34924!)
+34951	IN A,(C)	2	IORQ BIT 1:4 LD A,(BC)	4	IORQ| + BIT 1:4 + LD A,(BC): reads port 0xEFFE & tests bit 4 ('6' key) into Z
+34953	BIT 4,A	2			Collapsed into IORQ BIT 1:4 LD A,(BC)
+34955	JP NZ,34984	3	JR NZ,34984	2	Biased MAIN: JR NZ,fd (+14B forward to 34984 within [-128..+382] window)
+34958	LD A,(33885)	3	CP (IY'+34),7>A	4	Fused CP 7> (2B) + LD A,(IY'+34) (2B): loads, compares == 7 into EF flags, & writes A (-1B!)
+34961	CP 7	2			Collapsed into CP (IY'+34),7>A
+34963	JP NZ,34984	3	JR NZ,34984	2	Biased MAIN: JR NZ,fd (+9B forward to 34984 within [-128..+382] window)
+34966	LD B,247	2	LD B,D	1	1B copy D (247) -> B (sets BC=0xF7FE = 1..5 row, port 0xFE; saves 1B vs IMMB)
+34968	IN A,(C)	2	IORQ CPL> AND 31> LD A,(BC)	5	IORQ| + CPL> + AND 31> + LD A,(BC): reads 1..5 row, inverts, & masks bits [4:0]
+34970	CPL	1			Collapsed into IORQ CPL> AND 31> LD A,(BC)
+34971	AND 31	2			Collapsed into IORQ CPL> AND 31> LD A,(BC)
+34973	CP 20	2	CP A,20	3	CP 20> (2B) + LD A,A (1B): checks if selected cavern number < 20
+34975	JP NC,34984	3	JR NC,34984	2	Biased MAIN: JR NC,fd (+4B forward to 34984 within [-128..+382] window)
+34978	LD (33799),A	3	LD (IY'-52),A	2	Stores selected cavern number [33799] via IY' (33851-52) (-1B vs BASEV v0!)
+34981	JP 34449	3	LD PC,v13	2	2B BASEB vector jump to 34449 cavern setup via v13 (53B total vs 74B legacy = -21B!)
