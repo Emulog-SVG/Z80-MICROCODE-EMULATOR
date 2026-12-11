@@ -550,3 +550,161 @@ Group 12 — ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summa
 35442	XOR A	1	INC A	1	1B sets Z=0 (non-zero return status; XOR A + INC A = 2B, or OR 1> [2B] -> INC A is 1B if A>=1, keep XOR A; INC A [2B] for guaranteed Z=0!)
 35443	INC A	1			Keep XOR A; INC A (2B) so Z=0 is guaranteed even if A=255
 35444	RET	1	RET	1	1B return (64 KB mode)
+35445	LD IX,24064	4	LURO IX,24064	4	2B (LURO+0xC0) + 2B (DB 0x5E,0x00): LURO preferred over LDRO (4B tie)
+35449	LD A,112	2	LD A,112	2	2B diagonal immediate load (MAIN: 0x7F + 112): high byte 0x70 (28672)
+35451	LD (35484),A	3	LD ($+d),A	2	2B unscaled PC-relative store: patches byte +3 (D literal) of LBRO B,D,8,0 at 35480
+35454	CALL 35466	3	CALL fd	2	2B even-scaled forward call (MAIN: 0xDC + rel8): calls 35466 (+10B ahead, within [-128..+382])
+35457	LD IX,24320	4	LURO IX,24320	4	2B (LURO+0xC0) + 2B (DB 0x5F,0x00): LURO preferred over LDRO (4B tie)
+35461	LD A,120	2	LD A,120	2	2B diagonal immediate load (MAIN: 0x7F + 120): high byte 0x78 (30720)
+35463	LD (35484),A	3	LD ($+d),A	2	2B unscaled PC-relative store: patches byte +3 (D literal) of LBRO B,D,8,0 at 35480
+35466	LD C,0	2	LD C,0	2	2B diagonal immediate load (MAIN: 0x49 + 0): outer column counter 0..255
+35468	LD E,C	1	LBRO BC,HL,72,32800	6	Loop target 35468: 2B header + 4B DB (BC=72, HL=32800)
+35469	LD A,(IX+0)	3	LD E,C	1	1B save column counter C into E before CPIR scan
+35468	LD E,C	1	LBRO BC,HL,72,32800	6	Loop target 35468: 2B header + 4B DB (BC=72, HL=32800)
+35469	LD A,(IX+0)	3	LD E,C	1	1B save column counter C into E before CPIR scan
+35472	LD HL,32800	3	STEPII LD A,(IX+0)	4	STEPII (1B, MAIN: 0x3E) + LD A,(IX+0) (3B): fetches [IX] and post-increments IX++
+35475	LD BC,72	3			Collapsed into LBRO BC,HL,72,32800
+35478	CPIR	2	REPBC Z CP A,(HL)	3	ED: REPBC Z (0x98) + MAIN: CP (HL) (0xBE): steps HL++, decrements BC, exits on Z==1 or BC==0
+35480	LD C,E	1	LBRO B,D,8,0	4	2B header + 2B DB: B=8, byte +3 = D literal (SMC target patched by LD ($+d),A!)
+35481	LD B,8	2	LD C,E	1	1B restore column counter E into C
+35483	LD D,0	2			Collapsed into LBRO B,D,8,0 (byte +3 patched to 112 or 120 by 35451/35463)
+35485	LD A,(HL)	1	DSL LD (DE),(HL)	2	DSL (1B, MAIN: 0x00) + LD (DE),(HL) (1B, MAIN: 0xEC): copies (HL++) -> (DE) while pinning LEFT (DE)
+35486	LD (DE),A	1			Collapsed into DSL LD (DE),(HL)
+35487	INC HL	1			Eliminated: DSL keeps RIGHT (HL) inc-inc auto-stride active (HL++)
+35488	INC D	1	INC D	1	1B column-major VRAM scanline step (+256 bytes; 3B total vs 4B legacy = -1B saved)
+35489	DJNZ 35485	2			1B decrement inner row counter B (avoids LOOP bd's auto-DEC C clobbering outer C!)
+35491	INC IX	2	LOOP 35485	2	Biased MAIN: JR NZ,fd (-6B backward); INC IX collapsed into STEPII LD A,(IX+0) at 35472
+35497	LD A,(33799)	3	CP (v0),19	3	Direct 3B CP (v),n (0xEC + v0 + 19): tests cavern_idx (33799)==19 without clobbering A
+35500	CP 19	2			Collapsed into CP (v0),19
+35502	RET NZ	1	RET NZ	1	1B conditional return if cavern_idx != 19
+35503	LD HL,40960	3	LBRO BC,DE,HL,2048,28672,40960	8	2B (LBRO+0x3F) + 6B (DB 0x08,0x00, 0x70,0x00, 0xA0,0x00): LBRO preferred over LDRO (8B tie)
+35506	LD DE,28672	3		2	1B REPBC + 1B LD (DE),(HL): copies 2048B screen buffer at 2T/byte (4,096T)
+35509	LD BC,2048	3			Collapsed into LBRO BC,DE,HL
+35512	LDIR	2	REPBC LD (DE),(HL)		Collapsed into REPBC LD (DE),(HL)
+35514	RET	1	RET	1	1B return (65B total vs 70B legacy = -5B saved; SMC & C-liveness 100% preserved)
+35515	LD A,(32875)	3	CP (IX'-37),1>A	4	Fused CP 1> (2B) + LD A,(IX'-37) (2B; 32875=willy_air_state=IX'-37, Group 12): loads & compares == 1 into Z
+35518	CP 1	2			Collapsed into CP (IX'-37),1>A
+35520	JR NZ,35600	2	JR NZ,35600	2	Biased MAIN: JR NZ,fd (+48B forward within [-128..+382] window)
+35522	LD A,(32878)	3	LD A,(IX'-34)	2	2B shadow IX' load (32878=willy_jump_idx=IX'-34, Group 12; sets LR=A)
+35525	RES 0,A	2	AND 254> SUB 8	4	AND 254> (2B) + SUB 8> (2B, auto-promotes as 2nd ALUOP> on LR=A): A = (willy_jump_idx & ~1) - 8
+35527	SUB 8	2			Fused into AND 254> SUB 8
+35529	LD HL,32872	3	FL SRO ADD A,A LD A,(IX'-40)	4	FL (1B) + SRO> (1B, routes incoming A->RIGHT) + ADD A,A (1B) + LD A,(IX'-40) (2B -> 5B total): willy_y += A!
+35532	ADD A,(HL)	1			Collapsed into FL SRO ADD A,A LD A,(IX'-40)
+35533	LD (HL),A	1			Collapsed into FL SRO ADD A,A LD A,(IX'-40)
+35534	CALL 35714	3	CALL fd	2	2B even-scaled forward call (MAIN: 0xDC + rel8): calls 35714 (willy_y_to_attr, +158B ahead, within [-128..+382])
+35537	LD A,(32827)	3	LD A,(IX'-85)	2	2B shadow IX' load (32827=wall_tile=IX'-85, Group 12)
+35540	CP (HL)	1	CP (HL)	1	1B compare wall_tile vs (HL++) (default inc-inc stride auto-advances HL+1 for 35545!)
+35541	JP Z,35746	3	JR Z,35746	2	Biased MAIN: JR Z,fd (+183B forward to 35746 within [-128..+382] window)
+35544	INC HL	1			Eliminated: default inc-inc stride on CP (HL) at 35540 already incremented HL+1
+35545	CP (HL)	1	CP (HL)	1	1B compare wall_tile vs second tile cell (HL++)
+35546	JP Z,35746	3	JR Z,35746	2	Biased MAIN: JR Z,fd (+180B forward to 35746 within [-128..+382] window)
+35549	LD A,(32878)	3	FL INC> LD A,(IX'-34)	4	FL (1B) + INC> (1B) + LD A,(IX'-34) (2B): loads willy_jump_idx, increments A, flushes back to (IX'-34); LR=A
+35552	INC A	1			Collapsed into FL INC> LD A,(IX'-34)
+35553	LD (32878),A	3			Collapsed into FL INC> LD A,(IX'-34)
+35556	SUB 8	2	SUB 8> JR P,35563	6	SUB 8> (2B ALUOP>) + ED ACT P (2B) + JR rel16 (2B): evaluates A - 8 in DEST_LAT, sets S flag, & skips if P
+35558	JP P,35563	3			Fused into SUB 8> JR P,35563
+35561	NEG	2	CPL> INC A	2	CPL> (1B, MAIN: 0x2F) + INC A (1B, MAIN: 0x3C): two's-complement NEG A (~A + 1 -> A) in 2 bytes!
+35563	INC A	1	INC> R3 RLC> LD D,A	4	INC> (1B) + R3 (1B, local ALUOP> stage multiplier) + RLC> (1B) + LD D,A (1B): increments A, rotates left 3x (x8) in DEST_LAT, & stores into D (-1B vs legacy)
+35564	RLCA	1			Collapsed into INC> R3 RLC> LD D,A
+35565	RLCA	1			Collapsed into INC> R3 RLC> LD D,A
+35566	RLCA	1			Collapsed into INC> R3 RLC> LD D,A
+35567	LD D,A	1			Collapsed into INC> R3 RLC> LD D,A
+35568	LD C,32	2	LBRO C,E,L,32,24,254	5	2B header + 3B DB: C=32 (outer cycles), E=24 (EAR/MIC toggle), L=254 (ULA port 0xFE)
+35570	LD A,(32883)	3	LD A,(IX'-29)	2	2B shadow IX' load (32883=border_col=IX'-29, Group 12)
+35573	OUT (254),A	2	IORQ LD (HL),A	2	Loop target 35573: IORQ (1B, auto-disarms stride) + LD (HL),A (1B): writes A to port L=254 (ULA 0xFE)
+35575	XOR 24	2	XOR A,E	1	1B self-terminating A-implied octant: toggles speaker EAR/MIC bits [4:3] using preloaded E=24
+35577	LD B,D	1	LD B,D		1B loads jump tone half-period delay D into B (keeps D intact for subsequent cycles)
+35578	DJNZ 35578	2	LOOP 35578	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF flags)
+35580	DEC C	1	LOOP C,35573	3	CP C> (1B) + LOOP bd (2B): steals C as loop counter, decrements C, & branches back to 35573 while NZ!
+35581	JR NZ,35573	2			Collapsed into LOOP C,35573
+35583	LD A,(32878)	3	CP (IX'-34),18>A	4	Fused CP 18> (2B) + LD A,(IX'-34) (2B; 32878=willy_jump_idx=IX'-34, Group 12): loads into A & compares == 18
+35586	CP 18	2			Collapsed into CP (IX'-34),18>A
+35588	JP Z,35734	3	JR Z,35734	2	Biased MAIN: JR Z,fd (+144B forward within [-128..+382] window; keeps A=willy_jump_idx intact)
+35591	CP 16	2	CP 16> JR Z,35600	4	Fused CP 16> (2B ALUOP> on LR=A) + biased MAIN: JR Z,fd (2B): compares A==16 & branches forward
+35593	JR Z,35600	2			Collapsed into CP 16> JR Z,35600
+35595	CP 13	2	CP 13> JP NZ,35971	6	Fused CP 13> (2B) + ACT NZ (1B) + JP nn (3B; +374B forward fits JR NZ,fd [4B total] if target even-aligned!)
+35597	JP NZ,35971	3			Collapsed into CP 13> JP NZ,35971
+35600	LD A,(32872)	3	AND 15> LD A,(IX'-40)	4	Loop/branch target 35600: AND 15> (2B) + LD A,(IX'-40) (2B; 32872=willy_y=IX'-40, Group 12): sets Z from A&15
+35603	AND 15	2			Fused into AND 15> LD A,(IX'-40)
+35605	JR NZ,35665	2	JR NZ,35665	2	Biased MAIN: JR NZ,fd (+58B forward within [-128..+382] window)
+35607	LD HL,(32876)	3	WORD LD A,(IX'-36)	3	WORD (1B) + LD A,(IX'-36) (2B; 32876=willy_attr_ptr=IX'-36, Group 12): loads 16-bit ptr into WA
+35610	LD DE,64	3	WBZX ADD 64> LD L,A	3	WBZX (1B, MAIN: 0xD7) + ADD 64> (2B, imm8=64->0x0040) + LD L,A (1B -> 4B? Wait: 1B+2B+1B=4B vs WORD 1B+3B+1B=5B -> saves 1B!)
+35613	ADD HL,DE	1			Collapsed into WBZX ADD 64> LD L,A (saves 1B + 4T vs WORD imm16)
+35614	LD A,(32818)	3	DSR CP (HL)> LD A,(IX'-94)	4	DSR (1B, MAIN: 0x11) + CP (HL)> (1B) + LD A,(IX'-94) (2B): loads crumble_tile & compares vs pinned RIGHT (HL) [NANO hit: 2B body + 1B d]
+35617	CP (HL)	1			Fused into DSR CP (HL)> LD A,(IX'-94)
+35618	CALL Z,35770	3	CALL Z,fd	3	ACT Z (1B) + CALL fd (2B, MAIN: 0xDC + rel8): +150B forward to 35770 within [-128..+382]
+35621	LD A,(32845)	3	DSR CP (HL)> LD A,(IX'-67)	4	DSR (1B) + CP (HL)> (1B) + LD A,(IX'-67) (2B; hazard1_tile): loads & compares vs pinned RIGHT (HL)
+35624	CP (HL)	1			Fused into DSR CP (HL)> LD A,(IX'-67)
+35625	JR Z,35665	2	JR Z,35665	2	Biased MAIN: JR Z,fd (+38B forward within [-128..+382] window)
+35627	LD A,(32854)	3	CP (HL)> LD A,(IX'-58)	3	CP (HL)> (1B) + LD A,(IX'-58) (2B; hazard2_tile): loads & compares vs (HL++), auto-advancing HL+1 for 35634!
+35630	CP (HL)	1			Fused into CP (HL)> LD A,(IX'-58)
+35631	JR Z,35665	2	JR Z,35665	2	Biased MAIN: JR Z,fd (+32B forward within [-128..+382] window)
+35633	INC HL	1			Eliminated: default inc-inc stride on CP (HL)> at 35627 already incremented HL+1
+35634	LD A,(32818)	3	DSR CP (HL)> LD A,(IX'-94)	4	DSR (1B) + CP (HL)> (1B) + LD A,(IX'-94) (2B): loads crumble_tile & compares vs pinned right-foot (HL)
+35637	CP (HL)	1			Fused into DSR CP (HL)> LD A,(IX'-94)
+35638	CALL Z,35770	3	CALL Z,fd	3	ACT Z (1B) + CALL fd (2B): +130B forward to 35770 within [-128..+382]
+35641	LD A,(32845)	3	DSR CP (HL)> LD A,(IX'-67)	4	DSR (1B) + CP (HL)> (1B) + LD A,(IX'-67) (2B): loads hazard1_tile & compares vs pinned right-foot (HL)
+35644	CP (HL)	1			Fused into DSR CP (HL)> LD A,(IX'-67)
+35645	JR Z,35665	2	JR Z,35665	2	Biased MAIN: JR Z,fd (+18B forward within [-128..+382] window)
+35647	LD A,(32854)	3	DSR CP (HL)> LD A,(IX'-58)	4	DSR (1B) + CP (HL)> (1B) + LD A,(IX'-58) (2B): loads hazard2_tile & compares vs pinned right-foot (HL)
+35650	CP (HL)	1			Fused into DSR CP (HL)> LD A,(IX'-58)
+35651	JR Z,35665	2	JR Z,35665	2	Biased MAIN: JR Z,fd (+12B forward within [-128..+382] window)
+35653	LD A,(32800)	3	STEPDD  CP (HL)> LD A,(IX'-112)	4	DSR (1B) + CP (HL)> (1B) + LD A,(IX'-112) (2B; bg_tile): loads bg_tile into A & compares vs pinned right-foot (HL)
+35656	CP (HL)	1			Fused into DSR CP (HL)> LD A,(IX'-112)
+35657	DEC HL	1		1	1B step back to left-foot cell (HL-1; updates LR=HL)
+35658	JP NZ,35805	3	JR NZ,35805	2	Biased MAIN: JR NZ,fd (+145B forward to 35805 within [-128..+382] window)
+35661	CP (HL)	1	CP A,(HL)	2	CP (HL)> (1B) + LD A,A (1B): explicit A compare vs left-foot (HL++) since LR=HL after DEC HL
+35662	JP NZ,35805	3	JR NZ,35805	2	Biased MAIN: JR NZ,fd (+141B forward to 35805 within [-128..+382] window; 64B total vs 81B legacy = -17B!)
+35665	LD A,(32875)	3	CP (IX'-37),1>A	4	Fused CP 1> (2B) + LD A,(IX'-37) (2B; 32875=willy_air_state=IX'-37, Group 12): loads into A & compares == 1
+35668	CP 1	2			Collapsed into CP (IX'-37),1>A
+35670	JP Z,35971	3	JR Z,35971	2	Biased MAIN: JR Z,fd (+299B forward to 35971 within [-128..+382] window; keeps A=willy_air_state)
+35673	LD HL,32874	3	RES 1:1 LD A,(IX'-38)	4	RES 1:1 (2B) + LD A,(IX'-38) (2B; 32874=willy_dir=IX'-38, Group 12): clears bit 1 of willy_dir? Wait: RES on load doesn't write back! Use LD (IX'-38),A or HL=32874!
+35676	RES 1,(HL)	2	LD (IX'-38),A	2	Writes cleared willy_dir back to (IX'-38) (6B total vs 5B legacy; or LD HL,32874 [3B] + RES 1:1 LD (HL),A [3B] = 6B)
+35678	OR A	1	LD A,(IX'-37)	2	Reloads willy_air_state (32875=IX'-37; Always-TEST sets Z flag — or keep A in B via CP B>!)
+35679	JP Z,35740	3	JR Z,35740	2	Biased MAIN: JR Z,fd (+59B forward to 35740 within [-128..+382] window)
+35682	INC A	1	INC> LD (IX'-37),A	3	INC> (1B) + LD (IX'-37),A (2B): increments A, writes new willy_air_state to (IX'-37), & keeps LR=A!
+35683	LD (32875),A	3			Fused into INC> LD (IX'-37),A
+35686	RLCA	1	R4 RLC> LD D,A	3	R4 (1B, local ALUOP> stage multiplier on LR=A) + RLC> (1B) + LD D,A (1B): rotates A left 4x (x16) & stores into D!
+35687	RLCA	1			Collapsed into R4 RLC> LD D,A
+35688	RLCA	1			Collapsed into R4 RLC> LD D,A
+35689	RLCA	1			Collapsed into R4 RLC> LD D,A
+35690	LD D,A	1			Collapsed into R4 RLC> LD D,A
+35691	LD C,32	2	LBRO C,E,L,32,24,254	5	2B header + 3B DB: C=32 (outer cycles), E=24 (EAR/MIC toggle), L=254 (ULA port 0xFE)
+35693	LD A,(32883)	3	LD A,(IX'-29)	2	2B shadow IX' load (32883=border_col=IX'-29, Group 12)
+35696	OUT (254),A	2	IORQ LD (HL),A	2	Loop target 35696: IORQ (1B, auto-disarms stride) + LD (HL),A (1B): writes A to port L=254 (ULA 0xFE)
+35698	XOR 24	2	XOR A,E	1	1B self-terminating A-implied octant: toggles speaker EAR/MIC bits [4:3] using preloaded E=24
+35700	LD B,D	1	LD B,D	1	1B loads falling tone half-period delay D into B
+35701	DJNZ 35701	2	LOOP 35701	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF flags)
+35703	DEC C	1	LOOP C,35696	3	CP C> (1B) + LOOP bd (2B): steals C as loop counter, decrements C, & branches back to 35696 while NZ!
+35704	JR NZ,35696	2			Collapsed into LOOP C,35696 (47B total vs 56B legacy = -9B saved)
+35706	LD A,(32872)	3	FL ADD 8> LD A,(IX'-40)	5	FL (1B) + ADD 8> (2B) + LD A,(IX'-40) (2B; 32872=willy_y=IX'-40, Group 12): loads willy_y, adds 8 -> A, & flushes to (IX'-40); LR=A
+35709	ADD A,8	2			Fused into FL ADD 8> LD A,(IX'-40)
+35711	LD (32872),A	3			Fused into FL post-completion flush to (IX'-40)
+35714	AND 240	2	AND 240> LD L,A	3	Entry point 35714 (willy_y_to_attr, Group 12): AND 240> (2B) + LD L,A (1B): masks top nibble of Y into L (updates LR=L)
+35716	LD L,A	1			Fused into AND 240> LD L,A
+35717	XOR A	1	XOR A	1	1B clears A=0x00 (note: can also do 16-bit WBHX + R2 RLC> + ADD 92> on WA directly!)
+35718	RL L	2	RL> LD L,L	2	RL> (1B) + LD L,L (1B): shifts bit 7 of L into E-CY & stores L<<1 back into L (updates LR=L)
+35720	ADC A,92	2	ADC 92> LD H,A	3	ADC 92> (2B) + LD H,A (1B): H = 0x5C + carry (attribute base 0x5C00 + (Y>>4)*32)
+35722	LD H,A	1			Fused into ADC 92> LD H,A
+35723	LD A,(32876)	3	AND 31> LD A,(IX'-36)	4	AND 31> (2B) + LD A,(IX'-36) (2B; 32876=willy_attr_ptr_lo=IX'-36, Group 12): loads low byte & masks column X [4:0]
+35726	AND 31	2			Fused into AND 31> LD A,(IX'-36)
+35728	OR L	1	OR L> LD (IX'-36),A	3	OR L> (1B) + LD (IX'-36),A (2B): combines row offset L with column X & writes low byte (32876)
+35729	LD L,A	1			Skipped A->L bounce: writes combined low byte directly to (IX'-36)
+35730	LD (32876),HL	3	LD A,H	1	1B moves high byte H into A
+35733	RET	1	LD (IX'-35),A	2	2B stores high byte (32877=willy_attr_ptr_hi=IX'-35, Group 12)
+35734	LD A,6	2	RET	1	1B return (28B total vs 33B legacy = -5B saved for 35706..35733)
+35736	LD (32875),A	3	LD A,6	2	2B diagonal immediate load (MAIN: 0x7F + 6): willy_air_state = 6 (start falling)
+35739	RET	1	LD (IX'-37),A	2	2B shadow IX' store (32875=willy_air_state=IX'-37, Group 12)
+35740	LD A,2	2	RET	1	1B return (5B total vs 6B legacy = -1B saved)
+35742	LD (32875),A	3	LD A,2	2	2B diagonal immediate load (MAIN: 0x7F + 2): willy_air_state = 2 (landed)
+35745	RET	1	LD (IX'-37),A	2	2B shadow IX' store (32875=willy_air_state=IX'-37, Group 12)
+35746	LD A,(32872)	3	RET	1	1B return (5B total vs 6B legacy = -1B saved)
+35749	ADD A,16	2	ADD 16> AND 240> LD A,(IX'-40)	6	ADD 16> (2B) + AND 240> (2B) + LD A,(IX'-40) (2B): loads willy_y, adds 16, & masks & 240 in DEST_LAT!
+35751	AND 240	2			Fused into ADD 16> AND 240> LD A,(IX'-40)
+35753	LD (32872),A	3	LD (IX'-40),A	2	2B shadow IX' store (32872=willy_y=IX'-40)
+35756	CALL 35714	3	CALL bd	2	2B even-scaled backward call (MAIN: 0xCC + rel8): calls 35714 (-42B backward within [-384..+126]; or inline 35714!)
+35759	LD A,2	2	LD A,2	2	2B diagonal immediate load (MAIN: 0x7F + 2)
+35761	LD (32875),A	3	LD (IX'-37),A	2	2B shadow IX' store (32875=willy_air_state=IX'-37)
+35764	LD HL,32874	3	FL RES 1:1 LD A,(IX'-38)	5	FL (1B) + RES 1:1 (2B) + LD A,(IX'-38) (2B; 32874=willy_dir=IX'-38, Group 12): loads, clears bit 1, & flushes back in 1 op!
+35767	RES 1,(HL)	2			Collapsed into FL RES 1:1 LD A,(IX'-38) (5B total vs 5B legacy, 1 instruction instead of 2!)
+35769	RET	1	RET	1	1B return
