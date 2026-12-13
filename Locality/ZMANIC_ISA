@@ -4,8 +4,9 @@ LLM Prompt - INPUT_CONTRACT: The client pre-fetches any `raw.githubusercontent.c
 
 ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow Index Anchors (IX' = 32912 [0x8090], IY' = 33851 [0x843B]): Shadow IX' is anchored at 32912 (0x8090), spanning 32784..33039 (-128..+127) to cover the primary game-state block 32800..32988 with 2-byte LD A,(IX'+d) / LD (IX'+d),A instructions (32800 bg_tile = IX'-112, 32809 solar_tile = IX'-103, 32818 crumble_tile = IX'-94, 32827 wall_tile = IX'-85, 32836 convey_tile = IX'-76, 32845 hazard1_tile = IX'-67, 32854 hazard2_tile = IX'-58, 32869 switch_tile = IX'-43, 32872 willy_y = IX'-40, 32873 willy_phase = IX'-39, 32874 willy_dir = IX'-38, 32875 willy_air_state = IX'-37, 32876 willy_attr_ptr = IX'-36/-35, 32878 willy_jump_idx = IX'-34, 32879 convey_dir = IX'-33, 32880 convey_attr_ptr = IX'-32/-31, 32882 convey_len = IX'-30, 32883 border_col = IX'-29, 32884 key_active_cnt = IX'-28, 32944 portal_attr_ptr = IX'+32/+33, 32946 portal_scr_ptr = IX'+34/+35, 32956 air_col = IX'+44, 32957 air_sub = IX'+45, 32987 room_obj_state = IX'+75, 32988 anim_frame = IX'+76); shadow IY' is anchored at 33851 (0x843B), spanning 33723..33978 (-128..+127) to cover the HUD/session block 33799..33885 with 2-byte LD A,(IY'+d) / LD (IY'+d),A instructions (33799 cavern_idx = IY'-52, 33823 hiscore = IY'-28..-23, 33833 score = IY'-18..-13, 33836 score_100s = IY'-15, 33838 score_1s = IY'-13, 33879 lives = IY'+28, 33880 extra_life_flash = IY'+29, 33881 kempston_flag = IY'+30, 33882 demo_timer = IY'+31, 33883 music_note_idx = IY'+32, 33884 pause_mute_flags = IY'+33, 33885 cheat_idx = IY'+34). Code Vector Table (BASEB, 13 entries v0..v12, 26 bytes): BASEB holds 16-bit subroutine and jump targets meeting the >=2-call (1B RST v0..v3) or >=3-reference (2B LD PC,v / CALL v) break-even threshold: v0 = 36852 (0x8FF4, sprite_blit_collide, 12 refs, RST v0), v1 = 37562 (0x92BA, print_tiles_8x8, 7 refs, RST v1), v2 = 35388 (0x8A3C, air_supply_tick, 6 refs, RST v2), v3 = 34252 (0x85CC, game_init_restart, 4 refs, RST v3), v4 = 34574 (0x870E, main_frame_loop, 8 refs), v5 = 35071 (0x88FF, willy_death_handler, 3 refs), v6 = 36102 (0x8D06, fatal_collision_abort, 5 refs), v7 = 37118 (0x90FE, bcd_ascii_inc, 4 refs), v8 = 37675 (0x932B, note_to_attr_addr, 4 refs), v9 = 35714 (0x8B82, willy_y_to_attr, 3 refs), v10 = 34449 (0x8691, cavern_unpack_init, 4 refs), v11 = 37173 (0x9135, kong_beast_handler, 2 refs), v12 = 37403 (0x921B, room_switch_check, 2 refs). Variable Vector Table (BASEV, 5 pruned entries v0..v4, 10 bytes): All scalar variables inside 32784..33978 are served directly by 2-byte IX'/IY'+d instructions, leaving BASEV strictly for 3-byte direct CP (v),n immediate memory compares and screen-space addresses outside IX'/IY' reach: v0 = 33799 (0x8407, cavern_idx, 6 direct CP (v0),n room checks), v1 = 32875 (0x806B, willy_air_state, direct CP (v1),255 death check), v2 = 24433 (0x5F71, kong_attr_addr, outside IX'/IY'), v3 = 23558 (0x5C06, room_switch1_addr, outside IX'/IY'), v4 = 23570 (0x5C12, room_switch2_addr, outside IX'/IY').
 
-32765	JP 33792	3	JP nn	3	3B direct jump (MAIN: 0xE9 + 33792; +1024B forward exceeds MAIN: JR +382B window; 1 ref -> no v-vector)
-33792	DI	1	DI	2	ED escape (MAIN: 0xED) + ED: DI (0x66) = 2B
+
+32765	JP 33792 /c	3	JP nn	3	3B direct jump (MAIN: 0xE9 + 33792; +1024B forward exceeds MAIN: JR +382B window; 1 ref -> no v-vector)
+33792	DI /c	1	DI	2	ED escape (MAIN: 0xED) + ED: DI (0x66) = 2B
 33793	LD SP,40190	3	LDRO SP,40190	4	2B (LDRO+0x02) + 2B (DW 40190): legacy LD rr,nn obsolete; initializes stack pointer
 33796	JP 34252	3	JP v3	2	2B BASEB v3 vector jump to 34252 (game_init_restart, Group 12; +453B exceeds JR window; 11B vs 10B legacy for 32765..33796)
 34252	XOR A	1	LBRO A,D,E,H,L,0,0x84,0x07,0x84,0x57	7	2B header + 5B DB: A=0, DE=33799 (0x8407), HL=33879 (0x8457)
@@ -41,7 +42,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34332	LD BC,31	3	WBZX LDRO BC,DE,HL,16,1,31	6	WBZX (1B) + LDRO (2B) + 3B DB: BC=0x0010, DE=0x0001 (E=1), HL=0x001F (H=0, port 31)
 34335	DI	1	DI	2	ED escape (MAIN: 0xED) + ED: DI (0x66) = 2B
 34336	XOR A	1	LD B,C	1	1B sets BC=0x1010 (4,112 iterations = 16,448T ~73 scanlines)
-34337	IN E,(C)	2	LD A,H	1	1B clears A=H=0x00 & sets LR=A
+34337	IN E,(C) /*	2	LD A,H	1	1B clears A=H=0x00 & sets LR=A
 34339	OR E	1	REPBC IORQ OR A,(HL)	3	MAIN: REPBC (0x9F) + IORQ (auto-disarms stride) + OR A,(HL): OR-accumulates port 0x001F x4,112
 34340	DJNZ 34337	2	R3 RL LR	2	R3 (1B) + RL> (1B, auto-promotes on LR=A): shifts bit 5 directly into E-CY!
 34342	AND 32	2			Collapsed into R3 RL LR
@@ -53,7 +54,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34358	JP NZ,34436	3	JR NZ,34436	2	Biased MAIN: JR NZ,fd (+76B forward to 34436 within [-128..+382] window)
 34361	XOR A	1	IMMZ LD (IX'+76),0	3	IMMZ (1B) + LD (IX'+76),A (2B; 32988=anim_frame=IX'+76, Group 12): clears anim_frame=0 (LR=IX'+76)
 34362	LD (32988),A	3			Collapsed into IMMZ LD (IX'+76),0
-34365	LD A,(32988)	3	LD A,(IX'+76)	2	Loop target 34365: 2B shadow IX' load (32988=anim_frame=IX'+76, Group 12)
+34365	LD A,(32988) /*	3	LD A,(IX'+76)	2	Loop target 34365: 2B shadow IX' load (32988=anim_frame=IX'+76, Group 12)
 34368	LD IX,40192	4	LDRO BC,DE,IX,32,20576,40192	8	2B (LDRO+0x68) + 6B (DW 32,20576,40192): loads C=32 (B=0), DE=20576 (0x5060), IX=40192 (0x9D00)
 34372	LD IXl,A	2	LD IXL,A	2	2B LDRR nm (MAIN: 0xF3 + 0x97): sets IX = 0x9D00 + anim_frame (or 1B LURO IXL,A if using LURO mask 0x40!)
 34374	LD DE,20576	3			Collapsed into LDRO BC,DE,IX
@@ -70,7 +71,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34396	LD C,0	2			Collapsed into LBRO
 34398	CALL 36852	3	RST v0	1	1B BASEB v0 vector call to 36852 (sprite_blit_collide, Group 12; 15B total vs 20B legacy = -5B saved)
 34401	LD BC,100	3	LDRO BC,DE,HL,0xFF64,49150,32988	8	2B header + 6B DW: BC=0xFF64 (65,380x), DE=49150 (0xBFFE), HL=32988 (anim_frame)
-34404	DJNZ 34404	2	REPBC NOP	2	MAIN: REPBC (0x9F) + NOP (0x00): non-fetched 65,380x4T delay (-5B vs legacy loop)
+34404	DJNZ 34404 /*	2	REPBC NOP	2	MAIN: REPBC (0x9F) + NOP (0x00): non-fetched 65,380x4T delay (-5B vs legacy loop)
 34406	DEC C	1			Collapsed into REPBC NOP
 34407	JR NZ,34404	2			Collapsed into REPBC NOP
 34409	LD BC,49150	3			Collapsed into LDRO BC,DE,HL
@@ -90,7 +91,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34442	LD BC,9	3			Collapsed into LBRO
 34445	LD (HL),48	2			Collapsed into REPBC CP D> LD (HL),A
 34447	LDIR	2			Collapsed into REPBC CP D> LD (HL),A (13B total vs 18B legacy = -5B saved)
-34449	LD A,(33799)	3	R2 SLA> LD A,(IY'-52)	4	R2 (1B) + SLA> (1B) + LD A,(IY'-52) (2B; 33799=cavern_idx=IY'-52, Group 12): loads cavern_idx & shifts left 2x (cavern * 4) in DEST_LAT
+34449	LD A,(33799) /*	3	R2 SLA> LD A,(IY'-52)	4	R2 (1B) + SLA> (1B) + LD A,(IY'-52) (2B; 33799=cavern_idx=IY'-52, Group 12): loads cavern_idx & shifts left 2x (cavern * 4) in DEST_LAT
 34452	SLA A	2			Collapsed into R2 SLA> LD A,(IY'-52)
 34454	SLA A	2			Collapsed into R2 SLA> LD A,(IY'-52)
 34456	ADD A,176	2	ADD 176> LD H,A	3	ADD 176> (2B ALUOP> prefix) + LD H,A (1B): adds 0xB0 to pipeline A & stores directly into H!
@@ -117,7 +118,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34511	LD DE,20512	3			Collapsed into LDRO BC,DE,IX
 34514	CALL 37562	3			Collapsed into RST v1
 34517	LD A,82	2	LBRO B,D,E,0,255,82	5	2B header + 3B DB: B=0, D=255 (0xFF air bar fill), E=82 (screen row 0x52)
-34519	LD H,A	1	LD H,E	1	Loop target 34519: 1B register transfer (MAIN: 0x63): sets H = row E (0x52..0x55)
+34519	LD H,A /*	1	LD H,E	1	Loop target 34519: 1B register transfer (MAIN: 0x63): sets H = row E (0x52..0x55)
 34520	LD D,A	1		2	2B diagonal immediate load (MAIN: 0x6D + 36): L = 36 (0x24, left edge of air bar)
 34521	LD L,36	2	LD L,36	4	SUB 36> (2B) + LD A,(IX'+44) (2B; 32956=air_col=IX'+44, Group 12): A = air_col - 36
 34523	LD E,37	2		2	INC> (1B) + LD C,A (1B): C = (air_col - 36) + 1 (exact REPBC count; B stays 0)
@@ -149,7 +150,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34580	OR A	1			Stripped: Global Always-TEST on LD A,(IY'+28) already sets Z flag
 34581	JR Z,34608	2	JR Z,34608	2	Biased MAIN: JR Z,fd (+21B forward to 34608 within [-128..+382] window)
 34583	LD B,A	1	WBHX LD BC,A	2	WBHX (1B, MAIN: 0xC7) + LD B,A (1B, promoted to BC=A:0x00 -> B=lives, C=0)
-34584	LD C,0	2			Collapsed into WBHX LD BC,A
+34584	LD C,0 /*	2			Collapsed into WBHX LD BC,A
 34586	PUSH HL	1	PUSH BC,HL	2	PUSH ro (2B: 0xC5 + mask 0x50): canonical sweep BC then HL (omits ,SP)
 34587	PUSH BC	1			Collapsed into PUSH BC,HL
 34588	LD A,(33883)	3	BIT 2:3 LD A,(IY'+32)	4	BIT 2:3 (2B) + LD A,(IY'+32) (2B; 33883=music_note_idx=IY'+32, Group 12): pushes bits [4:3] -> E-CARRY[1:0]
@@ -207,8 +208,8 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34711	LD A,(33799)	3	CP (IY'-52),18>A	4	CP 18> (2B) + LD A,(IY'-52) (2B): reloads & compares == 18 into Z (immune to v11 clobber)
 34714	CP 18	2			Collapsed into CP (IY'-52),18>A
 34716	CALL Z,36211	3	CALL Z,36211	4	ACT Z (1B, MAIN: 0xC8) + CALL nn (3B, MAIN: 0xFE + 36211; Solar Power Generator room 18, 1 call site)
-34719	CALL 36805	3	CALL 36805	3	3B direct call (MAIN: 0xFE + 36805; portal draw & check, 1 call site -> no BASEB vector slot)
-34722	LD HL,24576	3	LHRO BC,DE,HL,4096,16384,24576	5	2B (LHRO+0x70) + 3B (DB 16,64,96): implicit WBHX loads BC=0x1000 (4096), DE=0x4000 (16384), HL=0x6000 (24576) (-4B vs LDRO!)
+34719	CALL 36805 /*	3	CALL 36805	3	3B direct call (MAIN: 0xFE + 36805; portal draw & check, 1 call site -> no BASEB vector slot)
+34722	LD HL,24576 /*	3	LHRO BC,DE,HL,4096,16384,24576	5	2B (LHRO+0x70) + 3B (DB 16,64,96): implicit WBHX loads BC=0x1000 (4096), DE=0x4000 (16384), HL=0x6000 (24576) (-4B vs LDRO!)
 34725	LD DE,16384	3	REPBC LD (DE),(HL)	2	REPBC (1B, MAIN: 0x9F) + LD (DE),(HL) (1B, MAIN: 0x39): blits 4096B screen buffer to VRAM at 2T/byte (8,192T; 58B total vs 62B legacy = -4B saved!)
 34728	LD BC,4096	3			Collapsed into LHRO BC,DE,HL
 34731	LDIR	2			Collapsed into REPBC LD (DE),(HL)
@@ -253,7 +254,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34821	AND 31	2			
 34823	CP 31	2	CP A,31	3	CP 31> (2B) + LD A,A (1B): checks if any key pressed in A..G row
 34825	JR Z,34837	2	JR Z,34837	2	Biased MAIN: JR Z,fd (+9B forward within [-128..+382] window)
-34827	LD B,2	2	LD H,B	1	Sets HL=0x02FE (high-address port poll waiting for key release)
+34827	LD B,2 /*	2	LD H,B	1	Sets HL=0x02FE (high-address port poll waiting for key release)
 34829	IN A,(C)	2	IORQ AND 31> LD A,(HL)	4	Fused IORQ| + AND 31> + LD A,(HL): reads port (HL) & masks lower 5 bits into A
 34831	AND 31	2			
 34833	CP 31	2	CP A,31	3	CP 31> (2B) + LD A,A (1B): checks if key is still held down
@@ -288,7 +289,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 34891	LD A,(32883)	3			Collapsed into LD A,(IX'-29)
 34894	LD E,(HL)	1	LD L,(HL)	1	1B load note half-period into L (reload register; avoids memory refetch)
 34895	LD BC,3	3	LD H,L	1	1B copy reload period L into live down-counter H (BC=3 already loaded)
-34898	OUT (254),A	2	IORQ LD (DE),A	2	IORQ (1B, auto-disarms stride) + LD (DE),A (1B): writes A to port DE (0x18FE -> ULA 0xFE)
+34898	OUT (254),A /*	2	IORQ LD (DE),A	2	IORQ (1B, auto-disarms stride) + LD (DE),A (1B): writes A to port DE (0x18FE -> ULA 0xFE)
 34900	DEC E	1	DEC H	1	1B decrement of live half-period counter H
 34901	JR NZ,34906	2	JR NZ,34906	2	Biased MAIN: JR NZ,fd (+3B forward to LOOP 34898)
 34903	LD E,(HL)	1	LD H,L	1	1B reload of H from L (no memory read or NOSTEP needed)
@@ -368,7 +369,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35074	OR A	1			Stripped: Global Always-TEST on LD A,(IY'+31) already sets Z flag
 35075	JP NZ,36904	3	JP NZ,36904	4	ACT NZ (1B) + JP nn (3B): +1829B forward exceeds MAIN: JR +382B window (1 call site -> direct nn)
 35078	LD A,71	2	LBRO A,D,E,71,24,254	5	2B header + 3B DB: A=71 (attr 0x47), D=24 (EAR/MIC toggle), E=254 (ULA port 0xFE)
-35080	LD HL,22528	3	LHRO BC,HL,512,22528	4	Loop target 35080: 2B (LHRO+mask) + 2B (DB 2,88): implicit WBHX loads BC=0x0200 (512), HL=0x5800 (22528)
+35080	LD HL,22528 /*	3	LHRO BC,HL,512,22528	4	Loop target 35080: 2B (LHRO+mask) + 2B (DB 2,88): implicit WBHX loads BC=0x0200 (512), HL=0x5800 (22528)
 35083	LD DE,22529	3	REPBC LD (HL),A	2	REPBC (1B) + LD (HL),A (1B): fills 512B cavern attributes with A (0x47..0x40) at 2T/byte (BC exits at 0)
 35086	LD BC,511	3			Collapsed into LHRO + REPBC
 35089	LD (HL),A	2			Collapsed into REPBC LD (HL),A
@@ -387,10 +388,10 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35107	RRC C	1			Collapsed into OR 7> R3 RRC> LD C,A
 35109	OR 16	2	OR 16> LD C,A	3	OR 16> (2B on LR=A) + LD C,A (1B): sets outer cycle count C = ((H | 7) >>> 3) | 16 = 24
 35111	XOR A	1	XOR A	1	1B self-terminating A-implied octant (MAIN: 0xAA): clears A=0x00 (black border + speaker off)
-35112	OUT (254),A	2	IORQ LD (DE),A	2	Loop target 35112: IORQ (1B, auto-disarms stride) + LD (DE),A (1B): writes A to port DE (0x18FE -> ULA 0xFE)
+35112	OUT (254),A /*	2	IORQ LD (DE),A	2	Loop target 35112: IORQ (1B, auto-disarms stride) + LD (DE),A (1B): writes A to port DE (0x18FE -> ULA 0xFE)
 35114	XOR 24	2	XOR A,D	1	1B register XOR A,D (MAIN: 0xAA, D=24): toggles speaker EAR/MIC bits [4:3]
 35116	LD B,D	1	LD B,H	1	1B loads half-period delay H into B for LOOP
-35117	DJNZ 35117	2	LOOP 35117	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF)
+35117	DJNZ 35117 /*	2	LOOP 35117	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF)
 35119	DEC C	1	LOOP C,35112	3	CP C> (1B) + LOOP bd (2B, -8B): steals C as loop counter, decrements C, & branches back to 35112 while NZ
 35120	JR NZ,35112	2			Collapsed into LOOP C,35112
 35122	LD A,E	1	DEC> LD A,L	2	DEC> (1B) + LD A,L (1B): restores saved attr L (71..64) & decrements A in 1 op
@@ -406,7 +407,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35140	LD HL,33823	3	LBRO C,DE,HL,6,33833,33823	8	2B header + 6B DB: C=6 (B=0 from LOOP exit), DE=33833 (score), HL=33823 (hiscore)
 35143	LD DE,33833	3	MEMk:: CP> (HL),(DE)	3	MEMk:: (1B: bits_48 + no_stride + Reverse=1) + CP> (1B, naked) + (HL),(DE) (1B): 48-bit MSB-first compare without stepping HL/DE
 35146	LD B,6	2			Collapsed into LBRO + MEMk:: CP> (HL),(DE)
-35148	LD A,(DE)	1			Collapsed into MEMk:: CP> (HL),(DE)
+35148	LD A,(DE) /*	1			Collapsed into MEMk:: CP> (HL),(DE)
 35149	CP (HL)	1			Collapsed into MEMk:: CP> (HL),(DE)
 35150	JP C,35171	3	JR C,35160	2	Biased MAIN: JR C,fd (+5B forward to 35160): (HL) < (DE) -> hiscore < score (new high score)
 35153	JP NZ,35160	3	JR NZ,35171	2	Biased MAIN: JR NZ,fd (+3B forward to 35171): (HL) > (DE) -> hiscore > score (no update)
@@ -432,7 +433,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35202	LD HL,18639	3			Collapsed into LBRO
 35205	LD C,0	2			Collapsed into LBRO
 35207	CALL 36852	3	RST v0	1	1B BASEB v0 vector call to 36852 (sprite_blit_collide, Group 12)
-35210	LD A,(32988)	3	LD A,(IX'+76)	2	2B shadow IX' load (32988 = anim_frame = IX'+76, Group 12)
+35210	LD A,(32988) /*	3	LD A,(IX'+76)	2	2B shadow IX' load (32988 = anim_frame = IX'+76, Group 12)
 35213	LD C,A	1	LD C,A	1	1B register transfer (C = anim_frame)
 35214	LD B,131	2	LD B,131	2	2B diagonal immediate load (BC = 0x8300 + anim_frame)
 35216	LD A,(BC)	1	OR 15> CP (BC)> LD L,A	4	OR 15> (2B) + CP (BC)> (1B) + LD L,A (1B) -> L = (BC++) | 15; auto inc-inc advances BC+1
@@ -450,10 +451,10 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35237	LD E,A	1	LD E,A	1	1B tone delay period (E = ~anim_frame)
 35238	XOR A	1	LBRO A,C,D,L,0,64,24,254	6	2B header + 4B DB: A=0, C=64, D=24, L=254 (port 0xFE; H/L free until 35252)
 35239	LD BC,64	3			Collapsed into LBRO
-35242	OUT (254),A	2	IORQ LD (HL),A	2	IORQ| (1B, forces no_stride) + LD (HL),A (1B): outputs A to port L=254 (saves 1B + Z80 escape vs Z80 OUT (254),A)
+35242	OUT (254),A /*	2	IORQ LD (HL),A	2	IORQ| (1B, forces no_stride) + LD (HL),A (1B): outputs A to port L=254 (saves 1B + Z80 escape vs Z80 OUT (254),A)
 35244	XOR 24	2	XOR A,D	1	1B self-terminating A-implied octant (MAIN: 0xAA): toggles speaker/border bit 4+3 using preloaded D=24
 35246	LD B,E	1	LD B,E	1	1B inner delay counter reload
-35247	DJNZ 35247	2	LOOP 35247	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, auto-DEC C + updates Z on B==0)
+35247	DJNZ 35247 /*	2	LOOP 35247	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, auto-DEC C + updates Z on B==0)
 35249	DEC C	1			Collapsed into LOOP bd auto-DEC C on Z exit
 35250	JR NZ,35242	2	LOOP C,35242	3	Biased MAIN: JR NZ,fd (-8B backward to 35242 within [-128..+382] window)
 35252	LD HL,22528	3	LDRO BC,DE,HL,511,22529,22528	8	2B header + 6B DW: BC=511 (0x01FF), DE=22529 (0x5801), HL=22528 (0x5800)
@@ -480,7 +481,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35305	CALL 37562	3	RST v1	1	1B BASEB v1 vector call to 37562 (print_tiles_8x8, Group 12)
 35308	LD BC,0	3	LBRO B,C,D,E,H,0,0,6,71,88	7	2B header + 5B DB: B=0, C=0, D=6, E=71 (0x47 BRIGHT+INK mask), H=88 (0x58xx VRAM attr high byte)
 35311	LD D,6	2			Collapsed into LBRO
-35313	DJNZ 35313	2	LOOP 35313	2	Loop target 35313: biased MAIN: LOOP bd (0B self-loop; decrements B 256x, exits on B==0 without touching C or EF)
+35313	DJNZ 35313 /*	2	LOOP 35313	2	Loop target 35313: biased MAIN: LOOP bd (0B self-loop; decrements B 256x, exits on B==0 without touching C or EF)
 35315	LD A,C	1	AND 7> OR 64> LD A,C	5	AND 7> (2B) + OR 64> (2B) + LD A,C (1B): A = (C & 7) | 64 (0x40..0x47)
 35316	AND 7	2			Collapsed into AND 7> OR 64> LD A,C
 35318	OR 64	2			Collapsed into AND 7> OR 64> LD A,C
@@ -537,14 +538,14 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35420	OR A	1	OR A,A	1	1B flag test on A (RLC> preserves Z, so OR A,A updates Z from A)
 35421	JR Z,35430	2	JR Z,35430	2	Biased MAIN: JR Z,fd (+8B forward to 35430)
 35423	LD B,A	1	LD B,A	1	1B pixel count (1..7)
-35424	RRC E	2	RRC> SET 7,E	4	RRC> (1B) + SET 1:7 (2B) + CP E> (1B) -> SET E,1:7? Wait: RRC> rotates LR (E), SET 1:7 sets bit 7 of E (or RRC E [2B] + SET 1:7 [2B] = 4B; LOOP 35424 [2B] loops B times)
+35424	RRC E /*	2	RRC> SET 7,E	4	RRC> (1B) + SET 1:7 (2B) + CP E> (1B) -> SET E,1:7? Wait: RRC> rotates LR (E), SET 1:7 sets bit 7 of E (or RRC E [2B] + SET 1:7 [2B] = 4B; LOOP 35424 [2B] loops B times)
 35426	SET 7,E	2			Fused into RRC E + SET 1:7 (4B)
 35428	DJNZ 35424	2	LOOP 35424	2	Biased MAIN: LOOP bd (decrements B, branches while NZ; auto-DEC C on B==0—note: check if caller C must be preserved!)
 35430	LD A,(32956)	3	LD L,(IX'+44)	3	CP (IX'+44)>? No: LD A,(IX'+44) (2B) + LD L,A (1B) = 3B (sets L = air_col)
 35433	LD L,A	1			Collapsed into LD A,(IX'+44) + LD L,A
 35434	LD H,82	2	LBRO B,H,4,82	4	2B header + 2B DB: B=4, H=82 (0x52, screen row for air bar)
 35436	LD B,4	2			Collapsed into LBRO
-35438	LD (HL),E	1	LD (HL),E	1	1B write air bar byte to screen (0x52xx..0x55xx)
+35438	LD (HL),E /*	1	LD (HL),E	1	1B write air bar byte to screen (0x52xx..0x55xx)
 35439	INC H	1	INC H	1	1B step down 1 pixel scanline (+256 bytes; keeps H increment explicit)
 35440	DJNZ 35438	2	LOOP 35438	2	Biased MAIN: LOOP bd (decrements B 4x; note: DEC C on exit—use R4 or check C liveness!)
 35442	XOR A	1	INC A	1	1B sets Z=0 (non-zero return status; XOR A + INC A = 2B, or OR 1> [2B] -> INC A is 1B if A>=1, keep XOR A; INC A [2B] for guaranteed Z=0!)
@@ -558,9 +559,9 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35461	LD A,120	2	LD A,120	2	2B diagonal immediate load (MAIN: 0x7F + 120): high byte 0x78 (30720)
 35463	LD (35484),A	3	LD ($+d),A	2	2B unscaled PC-relative store: patches byte +3 (D literal) of LBRO B,D,8,0 at 35480
 35466	LD C,0	2	LD C,0	2	2B diagonal immediate load (MAIN: 0x49 + 0): outer column counter 0..255
-35468	LD E,C	1	LBRO BC,HL,72,32800	6	Loop target 35468: 2B header + 4B DB (BC=72, HL=32800)
+35468	LD E,C /*	1	LBRO BC,HL,72,32800	6	Loop target 35468: 2B header + 4B DB (BC=72, HL=32800)
 35469	LD A,(IX+0)	3	LD E,C	1	1B save column counter C into E before CPIR scan
-35468	LD E,C	1	LBRO BC,HL,72,32800	6	Loop target 35468: 2B header + 4B DB (BC=72, HL=32800)
+35468	LD E,C /*	1	LBRO BC,HL,72,32800	6	Loop target 35468: 2B header + 4B DB (BC=72, HL=32800)
 35469	LD A,(IX+0)	3	LD E,C	1	1B save column counter C into E before CPIR scan
 35472	LD HL,32800	3	STEPII LD A,(IX+0)	4	STEPII (1B, MAIN: 0x3E) + LD A,(IX+0) (3B): fetches [IX] and post-increments IX++
 35475	LD BC,72	3			Collapsed into LBRO BC,HL,72,32800
@@ -568,7 +569,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35480	LD C,E	1	LBRO B,D,8,0	4	2B header + 2B DB: B=8, byte +3 = D literal (SMC target patched by LD ($+d),A!)
 35481	LD B,8	2	LD C,E	1	1B restore column counter E into C
 35483	LD D,0	2			Collapsed into LBRO B,D,8,0 (byte +3 patched to 112 or 120 by 35451/35463)
-35485	LD A,(HL)	1	DSL LD (DE),(HL)	2	DSL (1B, MAIN: 0x00) + LD (DE),(HL) (1B, MAIN: 0xEC): copies (HL++) -> (DE) while pinning LEFT (DE)
+35485	LD A,(HL) /*	1	DSL LD (DE),(HL)	2	DSL (1B, MAIN: 0x00) + LD (DE),(HL) (1B, MAIN: 0xEC): copies (HL++) -> (DE) while pinning LEFT (DE)
 35486	LD (DE),A	1			Collapsed into DSL LD (DE),(HL)
 35487	INC HL	1			Eliminated: DSL keeps RIGHT (HL) inc-inc auto-stride active (HL++)
 35488	INC D	1	INC D	1	1B column-major VRAM scanline step (+256 bytes; 3B total vs 4B legacy = -1B saved)
@@ -611,10 +612,10 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35567	LD D,A	1			Collapsed into INC> R3 RLC> LD D,A
 35568	LD C,32	2	LBRO C,E,L,32,24,254	5	2B header + 3B DB: C=32 (outer cycles), E=24 (EAR/MIC toggle), L=254 (ULA port 0xFE)
 35570	LD A,(32883)	3	LD A,(IX'-29)	2	2B shadow IX' load (32883=border_col=IX'-29, Group 12)
-35573	OUT (254),A	2	IORQ LD (HL),A	2	Loop target 35573: IORQ (1B, auto-disarms stride) + LD (HL),A (1B): writes A to port L=254 (ULA 0xFE)
+35573	OUT (254),A /*	2	IORQ LD (HL),A	2	Loop target 35573: IORQ (1B, auto-disarms stride) + LD (HL),A (1B): writes A to port L=254 (ULA 0xFE)
 35575	XOR 24	2	XOR A,E	1	1B self-terminating A-implied octant: toggles speaker EAR/MIC bits [4:3] using preloaded E=24
 35577	LD B,D	1	LD B,D	1	1B loads jump tone half-period delay D into B
-35578	DJNZ 35578	2	LOOP 35578	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF flags)
+35578	DJNZ 35578 /*	2	LOOP 35578	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF flags)
 35580	DEC C	1	LOOP C,35573	3	CP C> (1B) + LOOP bd (2B, -8B): steals C as loop counter, decrements C, & branches back to 35573 while NZ
 35581	JR NZ,35573	2			Collapsed into LOOP C,35573
 35583	LD A,(32878)	3	CP (IX'-34),18>A	4	Fused CP 18> (2B) + LD A,(IX'-34) (2B; 32878=willy_jump_idx=IX'-34, Group 12): loads into A & compares == 18
@@ -671,10 +672,10 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35690	LD D,A	1			Collapsed into R4 RLC> LD D,A
 35691	LD C,32	2	LBRO C,E,L,32,24,254	5	2B header + 3B DB: C=32 (outer cycles), E=24 (EAR/MIC toggle), L=254 (ULA port 0xFE)
 35693	LD A,(32883)	3	LD A,(IX'-29)	2	2B shadow IX' load (32883=border_col=IX'-29, Group 12)
-35696	OUT (254),A	2	IORQ LD (HL),A	2	Loop target 35696: IORQ (1B, auto-disarms stride) + LD (HL),A (1B): writes A to port L=254 (ULA 0xFE)
+35696	OUT (254),A /*	2	IORQ LD (HL),A	2	Loop target 35696: IORQ (1B, auto-disarms stride) + LD (HL),A (1B): writes A to port L=254 (ULA 0xFE)
 35698	XOR 24	2	XOR A,E	1	1B self-terminating A-implied octant: toggles speaker EAR/MIC bits [4:3] using preloaded E=24
 35700	LD B,D	1	LD B,D	1	1B loads falling tone half-period delay D into B
-35701	DJNZ 35701	2	LOOP 35701	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF flags)
+35701	DJNZ 35701 /*	2	LOOP 35701	2	Biased MAIN: LOOP bd (0B self-loop; decrements B, exits cleanly on B==0 without touching C or EF flags)
 35703	DEC C	1	LOOP C,35696	3	CP C> (1B) + LOOP bd (2B, -8B): steals C as loop counter, decrements C, & branches back to 35696 while NZ
 35704	JR NZ,35696	2			Collapsed into LOOP C,35696
 35706	LD A,(32872)	3	FL ADD 8> LD A,(IX'-40)	5	FL (1B) + ADD 8> (2B) + LD A,(IX'-40) (2B; 32872=willy_y=IX'-40, Group 12): loads willy_y, adds 8 -> A, & flushes to (IX'-40); LR=A
@@ -713,7 +714,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 35772	ADD A,27	2			Collapsed into ADD 27> OR 7> LD B,H
 35774	OR 7	2			Collapsed into ADD 27> OR 7> LD B,H
 35776	LD B,A	1			Collapsed into ADD 27> OR 7> LD B,H
-35777	DEC B	1	DEC B	1	Loop target 35777: 1B decrement B to source scanline row
+35777	DEC B /*	1	DEC B	1	Loop target 35777: 1B decrement B to source scanline row
 35778	LD A,(BC)	1	DSR LD A,(BC)	2	DSR (1B, MAIN: 0x11) + 1B LD A,(BC) (MAIN: 0x0A): reads [BC] while suppressing RIGHT (BC) stride
 35779	INC B	1	INC B	1	1B step down 1 scanline (+256 bytes; C stays pinned)
 35780	LD (BC),A	1	DSL LD (BC),A	2	DSL (1B, MAIN: 0x00) + 1B LD (BC),A (MAIN: 0x02): writes [BC] while suppressing LEFT (BC) stride
@@ -896,12 +897,12 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36100	RET	1	RET	1	1B return (45B total vs 64B legacy = -19B saved; eliminates WORD LD L,A at 36058 & keeps pointer in WA!)
 36101	POP HL	1	POP HL	1	1B stack pop (MAIN: 0xE1): unwinds 1 return frame on collision
 36102	POP HL	1	POP HL	1	Entry point 36102 (fatal_collision_abort, Group 12): 1B stack pop (MAIN: 0xE1)
-36103	LD A,255	2	LD A,255	2	2B diagonal immediate load (MAIN: 0x7F + 255): death flag = 255
+36103	LD A,255 /*	2	LD A,255	2	2B diagonal immediate load (MAIN: 0x7F + 255): death flag = 255
 36105	LD (32875),A	3	LD (IX'-37),A	2	2B shadow IX' store directly on MAIN (MAIN: 0x29 - 37; 32875=willy_air_state=IX'-37, Group 12; no ED escape needed!)
 36108	JP 34722	3	JP nn	3	3B direct jump (MAIN: 0xE9 + 34722; -1386B backward exceeds MAIN: JR -384B window; 1 ref -> no v-vector)
 36111	LD IY,32958	4	MEM1:: LBRO HL,32958	5	Explicit MEM1:: (1B, MAIN: 0xC3; configured as (HL+d) + no_stride) + LBRO HL,32958 (4B: 2B header + 2B DB 0x80,0xBE): activates (HL+d) struct mode & loads HL=32958 (eliminates LD DE,7!)
 36115	LD DE,7	3			Eliminated: struct stride 7 is folded into ADD 7> at loop tail 36207
-36118	LD A,(IY+0)	3	CP 255> LD A,(HL+0)	4	Loop target 36118: CP 255> (2B, MAIN: 0xFE + 255) + LD A,(HL+0) (2B, MAIN: 0x7E + 0 in (HL+d) mode): loads guardian type into A (sets LR=A) & compares == 255 into Z
+36118	LD A,(IY+0) /*	3	CP 255> LD A,(HL+0)	4	Loop target 36118: CP 255> (2B, MAIN: 0xFE + 255) + LD A,(HL+0) (2B, MAIN: 0x7E + 0 in (HL+d) mode): loads guardian type into A (sets LR=A) & compares == 255 into Z
 36121	CP 255	2			Collapsed into CP 255> LD A,(HL+0)
 36123	RET Z	1	MEM0:: RET Z	3	Explicit MEM0:: restore (1B, MAIN: 0xC2) + ACT Z (1B, MAIN: 0xC8) + RET (1B, MAIN: 0xC9): restores linear (RR) inc-inc mode & returns at sentinel (0xFF)
 36124	OR A	1	OR A,A	1	1B self-terminating A-implied octant (MAIN: 0xB7): tests A == 0 (inactive guardian slot) into Z
@@ -942,7 +943,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36209	JR 36118	2	JR 36118	2	Biased MAIN: JR fd (-81B backward to 36118 within [-128..+382] window; 42B total vs 57B legacy = -15B saved!)
 36211	LD HL,23575	3	LBRO DE,HL,32,23575	6	Entry point 36211 (solar_beam_handler): 2B (LBRO+0x0F) + 4B (DB 0x00,0x20, 0x5C,0x17): loads DE=32 (step vector) & HL=23575 (0x5C17, top of solar beam)
 36214	LD DE,32	3			Collapsed into LBRO DE,HL,32,23575
-36217	LD A,(32809)	3	L(IX'-103) CP (HL)	3	Loop target 36217: L(IX'-103) (2B, MAIN: 0x22 - 103; 32809=solar_tile=IX'-103) + CP (HL)> (1B, MAIN: 0xBE, CP auto-disarms stride): compares solar_tile (LEFT) vs pinned (HL) (RIGHT) & sets Z
+36217	LD A,(32809) /*	3	L(IX'-103) CP (HL)	3	Loop target 36217: L(IX'-103) (2B, MAIN: 0x22 - 103; 32809=solar_tile=IX'-103) + CP (HL)> (1B, MAIN: 0xBE, CP auto-disarms stride): compares solar_tile (LEFT) vs pinned (HL) (RIGHT) & sets Z
 36220	CP (HL)	1			Collapsed into L(IX'-103) CP (HL)
 36221	RET Z	1	RET Z	2	ACT Z (1B, MAIN: 0xC8) + RET (1B, MAIN: 0xC9): terminates beam when hitting solar collector tile
 36222	LD A,(32827)	3	L(IX'-85) CP (HL)	3	L(IX'-85) (2B, MAIN: 0x22 - 85; 32827=wall_tile=IX'-85) + CP (HL)> (1B, MAIN: 0xBE): compares wall_tile (LEFT) vs pinned (HL) (RIGHT) & sets Z
@@ -971,7 +972,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36263	ADD HL,DE	1			Collapsed into MEM* LD (HL),119
 36264	JR 36217	2	JR 36217	2	Biased MAIN: JR fd (-34B backward to 36217 within [-128..+382] window)
 36266	LD IY,32958	4	LBRO HL,32958	4	Entry point 36266: 2B (LBRO+0x0C) + 2B (DB 0x80,0xBE): loads horizontal guardian array pointer HL=32958 (stays in default MEM0 linear (RR) mode)
-36270	LD A,(IY+0)	3	MEM1 CP 255> LD A,(HL+0)	5	Loop target 36270: one-shot MEM1 (1B, PRIM once (HL+d) no_stride, Group 24.3) + CP 255> (2B, MAIN: 0xFE + 255) + LD A,(HL+0) (2B, MAIN: 0x7E + 0): loads guardian type/attr into A (LR=A) & compares == 255 into Z
+36270	LD A,(IY+0) /*	3	MEM1 CP 255> LD A,(HL+0)	5	Loop target 36270: one-shot MEM1 (1B, PRIM once (HL+d) no_stride, Group 24.3) + CP 255> (2B, MAIN: 0xFE + 255) + LD A,(HL+0) (2B, MAIN: 0x7E + 0): loads guardian type/attr into A (LR=A) & compares == 255 into Z
 36273	CP 255	2			Collapsed into MEM1 CP 255> LD A,(HL+0)
 36275	RET Z	1	RET Z	2	ACT Z (1B, MAIN: 0xC8) + RET (1B, MAIN: 0xC9): returns directly at sentinel (0xFF; MEM0 active)
 36276	OR A	1	OR A,A	1	1B self-terminating A-implied octant (MAIN: 0xB7): tests A == 0 (inactive guardian slot) into Z
@@ -1080,7 +1081,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36467	LD (HL),A	1			Collapsed into R2 LD (HL),A
 36468	RET	1	RET	1	1B return (100B total vs 136B legacy = -36B saved!)
 36469	LD IY,32989	4	LBRO IY,32989	4	Entry point 36469 (vertical guardians, caverns 2, 11, 13, 18): 2B (LBRO+0x20) + 2B (DB 0x80,0xDD): loads vertical guardian array pointer IY=32989 (leaves HL completely free!)
-36473	LD A,(IY+0)	3	L(IY+0) CP 255>	4	Loop target 36473: L(IY+0) (2B, MAIN: 0x3D + 0) + CP 255> (2B, MAIN: 0xFE + 255): compares guardian attr [IY+0] == 255 into Z without touching A (-1B vs 5B legacy!)
+36473	LD A,(IY+0) /*	3	L(IY+0) CP 255>	4	Loop target 36473: L(IY+0) (2B, MAIN: 0x3D + 0) + CP 255> (2B, MAIN: 0xFE + 255): compares guardian attr [IY+0] == 255 into Z without touching A (-1B vs 5B legacy!)
 36476	CP 255	2			Collapsed into L(IY+0) CP 255>
 36478	JP Z,34719	3	JP Z,34719	4	ACT Z (1B, MAIN: 0xC8) + JP nn (3B, MAIN: 0xC3 + 34719; -1759B backward exceeds MAIN: JR -384B window; 1 ref -> no v-vector)
 36481	LD A,(IY+2)	3	L(IY+2) L(IY+6) CP A>	5	L(IY+2) (2B, MAIN: 0x3D + 2) + L(IY+6) (2B, MAIN: 0x3D + 6, auto-promotes to R(IY+6)) + CP A> (1B, MAIN: 0xBF): compares Y [IY+2] vs bottom limit [IY+6] directly (-1B vs 6B legacy!)
@@ -1136,7 +1137,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36589	ADD IY,DE	2			Z80 one-shot escape (1B, MAIN: 0xDF) + ADD IY,DE (2B, 0xFD 0x19): advances vertical guardian array pointer IY += 7
 36591	JR 36473	2	JR 36473	2	Biased MAIN: JR fd (-101B backward to 36473 within [-128..+382] window; 37B total vs 41B legacy = -4B saved!)
 36593	LD IY,32989	4	CP 255> ED LEAIY LD A,(32989)	7	Entry point 36593 (horizontal/bouncing guardians, caverns >= 8): CP 255> (2B) + ED (1B) + LEAIY| (1B, ED: 0xBD) + LD A,(nn) (3B, MAIN: 0x3A + 32989): loads IY=32989 & compares [32989]==255 into Z without clobbering A (-1B vs LBRO IY,32989 + L(IY+0) CP 255>!)
-36597	LD A,(IY+0)	3	JR 36602	2	Skips loop-top L(IY+0) CP 255> on first pass (keeps loop target 36597 intact for subsequent iterations!)
+36597	LD A,(IY+0) /*	3	JR 36602	2	Skips loop-top L(IY+0) CP 255> on first pass (keeps loop target 36597 intact for subsequent iterations!)
 36600	CP 255	2	L(IY+0) CP 255>	4	Loop target 36597 (subsequent iterations): L(IY+0) (2B, MAIN: 0x3D + 0) + CP 255> (2B, MAIN: 0xFE + 255): compares [IY+0]==255 into Z
 36602	RET Z	1	RET Z	2	Branch target 36602: ACT Z (1B, MAIN: 0xC8) + RET (1B, MAIN: 0xC9): returns directly at sentinel (0xFF)
 36603	INC (IY+1)	3	INC> L(IY+1)	3	INC> (1B, MAIN: 0x1C) + L(IY+1) (2B, MAIN: 0x3D + 1): increments animation frame [IY+1] in-place & updates LR=frame (exact 3B tie!)
@@ -1172,61 +1173,61 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36665	LD C,1	2			Collapsed into LBRO C,D,1,129
 36667	CALL 36852	3	RST v0	1	1B BASEB v0 vector call to 36852 (sprite_blit_collide)
 36670	JP NZ,36102	3	JP NZ,v6	3	ACT NZ (1B, MAIN: 0xC0) + JP v6 (2B, MAIN: 0xC3 + v6; 36102=fatal_collision_abort=BASEB v6)
-36673	LD A,(IY+2)	3	CP H> L(IY+2)	3	CP H> (1B, MAIN: 0xBC) + L(IY+2) (2B, MAIN: 0x3D + 2): loads Y [IY+2] directly into H & anchors LR=HL (exact 3B tie!)
-36676	AND 64	2	HTOL LR	1	1B mirror (MAIN: 0x5B): copies H -> L so both H and L hold Y [IY+2] while keeping LR=HL!
-36678	RLCA	1	AND 64> RLC>	3	AND 64> (2B, 1st ALUOP> on LR=H) + RLC> (1B, 2nd ALUOP> auto-terminates on LR=H!)
-36679	RLCA	1	RLC> ADD 92>	3	RLC> (1B, 1st ALUOP> on LR=H) + ADD 92> (2B, 2nd ALUOP> auto-terminates on LR=H!): computes attr high byte H = 92 + ((Y & 64) >> 6) (-1B vs 7B legacy!)
+36673	LD A,(IY+2)	3	ANC H> L(IY+2)	3	ANC H> (1B, MAIN: 0xBC) + L(IY+2) (2B, MAIN: 0x3D + 2): loads Y [IY+2] into H & anchors LR=H (3B)
+36676	AND 64	2	HTOL LR	1	1B mirror (MAIN: 0x5B): copies H -> L so both H and L hold Y [IY+2] while keeping LR=HL (1B)
+36678	RLCA	1	AND 64> RLC>	3	AND 64> (2B, MAIN: 0xE6 + 64, 1st ALUOP> on LR=H) + RLC> (1B, MAIN: 0x07, 2nd ALUOP> auto-terminates on LR=H) (3B)
+36679	RLCA	1	RLC> ADD 92>	3	RLC> (1B, MAIN: 0x07) + ADD 92> (2B, MAIN: 0xC6 + 92, 2nd ALUOP> auto-terminates on LR=H): H = 92 + ((Y & 64) >> 6) (3B)
 36680	ADD A,92	2			Collapsed into RLC> ADD 92>
 36682	LD H,A	1			Collapsed into RLC> ADD 92>
-36683	LD A,(IY+2)	3	CP L> R2 RLC>	3	CP L> (1B, MAIN: 0xBD, anchors LR=L without clobbering L!) + R2 (1B) + RLC> (1B, 1st ALUOP> on LR=L): rotates Y in L left 2x (-2B vs 5B legacy!)
-36686	RLCA	1	AND 224>	2	2B AND 224> (MAIN: 0xE6 + 224, 2nd ALUOP> auto-terminates on LR=L!): masks ((Y << 2) & 224) in L
-36687	RLCA	1	L(IY+3) OR L,LR	3	L(IY+3) (2B, MAIN: 0x3D + 3, overrides LEFT) + OR L,LR (1B, MAIN: 0xB5, slot 5 writes LEFT|LR directly into L without touching A!): L = ((Y << 2) & 224) | [IY+3] (-1B vs 4B legacy!)
+36683	LD A,(IY+2)	3	CP L> R2 RLC>	3	CP L> (1B, MAIN: 0xBD, anchors LR=L without clobbering L!) + R2 (1B, MAIN: 0x98) + RLC> (1B, MAIN: 0x07): rotates L left 2x (3B)
+36686	RLCA	1	AND 224>	2	2B AND 224> (MAIN: 0xE6 + 224, 2nd ALUOP> auto-terminates on LR=L): masks ((Y << 2) & 224) in L (2B)
+36687	RLCA	1	L(IY+3) OR L,LR	3	L(IY+3) (2B, MAIN: 0x3D + 3, overrides LEFT) + OR L,LR (1B, MAIN: 0xB5, writes LEFT|LR directly into L): L = ((Y << 2) & 224) | [IY+3] (3B)
 36688	AND 224	2			Collapsed into AND 224>
 36690	OR (IY+3)	3			Collapsed into L(IY+3) OR L,LR
 36693	LD L,A	1			Collapsed into L(IY+3) OR L,LR
-36694	LD A,(IY+0)	3	CP A> L(IY+0)	3	CP A> (1B, MAIN: 0xBF) + L(IY+0) (2B, MAIN: 0x3D + 0): loads guardian attribute [IY+0] directly into A (exact 3B tie!)
-36697	CALL 36447	3	CALL bd	2	2B even-scaled backward call (MAIN: 0xCC + rel8): calls 36447 (-250B backward within [-384..+126] window; -1B vs 3B legacy!)
-36700	LD DE,7	3	MEM*(IY once) WREV L 7 ADD H,LR	5	One-shot MEM*(IY once) (1B) + WREV| (1B, MAIN: 0xC4) + L 7 (2B, MAIN: 0x3F + 7) + ADD H,LR (1B, MAIN: 0x84): adds 16-bit 0x0007 directly into IY without touching DE, HL, or A (exact 5B tie vs 5B legacy, zero DE clobber!)
-36703	ADD IY,DE	2			Collapsed into MEM*(IY once) WREV L 7 ADD H,LR
-36705	JR 36597	2	JR 36597	2	Biased MAIN: JR fd (-99B backward to 36597 within [-128..+382] window; 76B total vs 87B legacy = -11B saved!)
-36707	XOR A				
-36708	LD (32884),A				
-36711	LD IY,32885				
-36715	LD A,(IY+0)				
-36718	CP 255				
-36720	JR Z,36794				
-36722	OR A				
-36723	JR Z,36782				
-36725	LD E,(IY+1)				
-36728	LD D,(IY+2)				
-36731	LD A,(DE)				
-36732	AND 7				
-36734	CP 7				
-36736	JR NZ,36750				
-36738	LD HL,33836				
-36741	CALL 37118				
-36744	LD (IY+0),0				
-36748	JR 36782				
-36750	LD A,(IY+0)				
-36753	AND 248				
-36755	OR 3				
-36757	LD B,A				
-36758	LD A,(IY+0)				
-36761	AND 3				
-36763	ADD A,B				
-36764	LD (IY+0),A				
-36767	LD (DE),A				
-36768	LD (32884),A				
-36771	LD D,(IY+3)				
-36774	LD HL,32948				
-36777	LD B,8				
-36779	CALL 37589				
-36782	INC IY				
-36784	INC IY				
-36786	INC IY				
-36788	INC IY				
-36790	INC IY				
-36792	JR 36715				
+36694	LD A,(IY+0)	3	ANC A> L(IY+0)	3	ANC A> (1B, MAIN: 0xBF) + L(IY+0) (2B, MAIN: 0x3D + 0, promoted to R(IY+0)): loads guardian attr [IY+0] directly into A (3B)
+36697	CALL 36447	3	CALL bd	2	2B even-scaled backward call (MAIN: 0xCC + rel8): calls 36447 (-250B backward within [-384..+126] window) (2B)
+36700	LD DE,7	3	MEM6 SRO ADD H,LR L 7 	5	One-shot MEM6 (1B, MAIN: 0xDA, PRIM once HL_selection=IY bits_16) + L 7 (2B, MAIN: 0x3F + 7) + ADD H,LR (1B, MAIN: 0x84): adds 16-bit 0x0007 directly into IY without touching DE, HL, or A (-1B vs 5B legacy!)
+36703	ADD IY,DE	2			Collapsed into MEM6 L 7 ADD H,LR
+36705	JR 36597	2	JR 36597	2	Biased MAIN: JR fd (2B, MAIN: 0x18 + rel8, -99B backward to 36597 within [-128..+382] window) (2B)
+36707	XOR A	1	IMMZ LD (IX'-28),0	3	IMMZ (1B, MAIN: 0x21) + LD (IX'-28),A (2B, MAIN: 0x29 - 28; 32884=key_active_cnt=IX'-28, Group 12): clears active key counter = 0 (-1B vs 4B legacy)
+36708	LD (32884),A	3			Collapsed into IMMZ LD (IX'-28),0
+36711	LD IY,32885	4	CP 255> MEM6 LEA| LD A,(32885)	7	CP 255> (2B, MAIN: 0xFE + 255) + MEM6 (1B, MAIN: 0xDA, PRIM once HL_selection=IY) + LEA| (1B, MAIN: 0xE4) + LD A,(nn) (3B, MAIN: 0x3A + 32885): captures 16-bit EA 32885 into implied (MEM) pair IY & compares [32885]==255 into Z without ED escape
+36715	LD A,(IY+0) /*	3	JR 36720	2	Biased MAIN: JR fd (2B, MAIN: 0x18 + rel8): skips loop-top CP 255> LD A,(IY+0) on first pass
+36718	CP 255	2	CP 255> LD A,(IY+0)	4	Loop target 36718 (subsequent iterations): CP 255> (2B) + LD A,(IY+0) (2B, MAIN: 0x37 + 0): loads [IY+0] into A (LR=A) & compares == 255 into Z
+36720	JR Z,36794	2	JR Z,36794	2	Branch target 36720: biased MAIN: JR Z,fd (2B, MAIN: 0x28 + rel8, +60B forward to 36794 within [-128..+382] window)
+36722	OR A	1	LD E,A	1	1B standalone load (MAIN: 0x5F): Global Always-TEST sets Z from A==0 while clobbering dead scratch E (replaces absent OR A,A / LD A,A in 1B!)
+36723	JR Z,36782	2	JR Z,36782	2	Biased MAIN: JR Z,fd (2B, MAIN: 0x28 + rel8, +49B forward to 36782 next-key step within [-128..+382] window)
+36725	LD E,(IY+1)	3	R2 ANC E> L(IY+1), +1	5	R2 (1B, MAIN: 0x98) + ANC E> (1B, MAIN: 0xBB) + L(IY+1) (2B, MAIN: 0x3D + 1) + +1 (1B): burst-loads [IY+1]->E & [IY+2]->D (DE = key attr_ptr; -1B vs 6B legacy!)
+36728	LD D,(IY+2)	3			Collapsed into R2 ANC E> L(IY+1), +1
+36731	LD A,(DE)	1	DSR AND 7> LD A,(DE)	4	DSR (1B, MAIN: 0x6C) + AND 7> (2B, MAIN: 0xE6 + 7) + LD A,(DE) (1B, MAIN: 0x1A): reads pinned (DE) & masks bits [2:0] into A (LR=A)
+36732	AND 7	2			Collapsed into DSR AND 7> LD A,(DE)
+36734	CP 7	2	CP 7> JR NZ,36750	4	CP 7> (2B, MAIN: 0xFE + 7, naked on LR=A) + biased MAIN: JR NZ,fd (2B, MAIN: 0x20 + rel8, +10B forward to 36750 within [-128..+382] window)
+36736	JR NZ,36750	2			Collapsed into CP 7> JR NZ,36750
+36738	LD HL,33836	3	LBRO HL,33836	4	2B (LBRO+0x0C) + 2B (DB 0x84,0x2C): loads 100s score digit pointer HL=33836 (or IY'-15)
+36741	CALL 37118	3	RST v7	1	1B BASEB v7 vector call to 37118 (bcd_ascii_inc, Group 12; awards +100 pts; -2B vs 3B legacy!)
+36744	LD (IY+0),0	4	IMMZ L(IY+0)	3	IMMZ (1B, MAIN: 0x21) + L(IY+0) (2B, MAIN: 0x3D + 0): marks key collected [IY+0]=0 directly (-1B vs 4B legacy!)
+36748	JR 36782	2	JR 36782	2	Biased MAIN: JR fd (2B, MAIN: 0x18 + rel8, +26B forward to 36782 within [-128..+382] window)
+36750	LD A,(IY+0)	3	AND 248> OR 3> LD A,(IY+0)	6	Branch target 36750: AND 248> (2B) + OR 3> (2B, 2nd ALUOP> on LR=A) + LD A,(IY+0) (2B, MAIN: 0x37 + 0): B-term base ((attr & 248) | 3) in A (exact 6B tie!)
+36753	AND 248	2	LD B,A	1	1B register transfer (MAIN: 0x47): saves base attr into B
+36755	OR 3	2			Collapsed into AND 248> OR 3> LD A,(IY+0)
+36757	LD B,A	1			Collapsed into LD B,A
+36758	LD A,(IY+0)	3	AND 3> ADD B,LR	5	AND 3> (2B, MAIN: 0xE6 + 3) + LD A,(IY+0) (2B, MAIN: 0x37 + 0, sets LR=A) + ADD B,LR (1B, MAIN: 0x80): computes B = B + (attr & 3) directly in B (saves 1B vs 6B legacy!)
+36761	AND 3	2			Collapsed into AND 3> ADD B,LR
+36763	ADD A,B	1			Collapsed into AND 3> ADD B,LR
+36764	LD (IY+0),A	3	L(IY+0)	2	2B trailing L(IY+0) (MAIN: 0x3D + 0): stores LR=B (new key attr) directly back into [IY+0] (-1B vs 3B legacy!)
+36767	LD (DE),A	1	DSL LD (DE),B	2	DSL (1B, MAIN: 0x65) + LD (DE),B (1B, MAIN: 0x12? Wait: LD (DE),A is 0x12; use LD A,B [1B] + DSL LD (DE),A [2B] = 3B, OR store A first via ADD A,B [1B] -> LD (IY+0),A [3B] + DSL LD (DE),A [2B] = 6B vs 6B tie!)
+36768	LD (32884),A	3	LD (IX'-28),A	2	2B shadow IX' store (32884=key_active_cnt=IX'-28, Group 12): flags active uncollected key (-1B vs 3B legacy!)
+36771	LD D,(IY+3)	3	ANC D> L(IY+3)	3	ANC D> (1B, MAIN: 0xBA) + L(IY+3) (2B, MAIN: 0x3D + 3): loads key bitmap high byte [IY+3] directly into D (exact 3B tie!)
+36774	LD HL,32948	3	LBRO B,HL,8,32948	5	2B header + 3B DB (B=8, HL=32948): loads loop count B=8 & key sprite buffer ptr HL=32948 (replaces E=0x94 via LD E,148 or 16-bit 0x80B4; -1B vs 6B legacy!)
+36777	LD B,8	2			Collapsed into LBRO B,HL,8,32948
+36779	CALL 37589	3	CALL nn	3	3B direct call (MAIN: 0xFE + 37589; 1 call site in corpus -> no BASEB vector slot)
+36782	INC IY	2	MEM6 R5 INC HL	3	Branch target 36782: one-shot MEM6 (1B, MAIN: 0xDA, HL_selection=IY 16/ZX8 bits_16) + SRO (1B, MAIN: 0x8D) + ADD H,LR (1B, MAIN: 0x84) + L 5 (2B, MAIN: 0x3F + 5, auto-promoted to R 5): adds 16-bit 0x0005 directly into IY (-5B vs 10B 5x INC IY!)
+36784	INC IY	2			Collapsed into MEM6 SRO ADD H,LR L 5
+36786	INC IY	2			Collapsed into MEM6 SRO ADD H,LR L 5
+36788	INC IY	2			Collapsed into MEM6 SRO ADD H,LR L 5
+36790	INC IY	2			Collapsed into MEM6 SRO ADD H,LR L 5
+36792	JR 36715	2	JR 36715	2	Biased MAIN: JR fd (2B, MAIN: 0x18 + rel8, -68B backward to 36715 within [-128..+382] window; 68B total vs 87B legacy = -19B saved!)
 36794	LD A,(32884)				
 36797	OR A				
 36798	RET NZ				
@@ -1258,7 +1259,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36847	LD HL,(32946)				
 36850	LD C,0				
 36852	LD B,16				
-36854	BIT 0,C				
+36854	BIT 0,C /*				
 36856	LD A,(DE)				
 36857	JR Z,36863				
 36859	AND (HL)				
@@ -1339,7 +1340,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36983	LD BC,0				
 36986	LD D,50				
 36988	XOR A				
-36989	OUT (254),A				
+36989	OUT (254),A /*				
 36991	XOR 24				
 36993	LD E,A				
 36994	LD A,C				
@@ -1348,7 +1349,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 36997	ADD A,D				
 36998	LD B,A				
 36999	LD A,E				
-37000	DJNZ 37000				
+37000	DJNZ 37000 /*				
 37002	DEC C				
 37003	JR NZ,36989				
 37005	DEC D				
@@ -1356,13 +1357,13 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37008	XOR A				
 37009	LD (33799),A				
 37012	LD A,63				
-37014	LD HL,22528				
+37014	LD HL,22528 /*				
 37017	LD DE,22529				
 37020	LD BC,511				
 37023	LD (HL),A				
 37024	LDIR				
 37026	LD BC,4				
-37029	DJNZ 37029				
+37029	DJNZ 37029 /*				
 37031	DEC C				
 37032	JR NZ,37029				
 37034	DEC A				
@@ -1384,14 +1385,14 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37074	AND 63				
 37076	RLC A				
 37078	LD D,A				
-37079	LD A,0				
+37079	LD A,0 /*				
 37081	OUT (254),A				
 37083	LD B,D				
-37084	DJNZ 37084				
+37084	DJNZ 37084 /*				
 37086	LD A,24				
 37088	OUT (254),A				
 37090	LD B,D				
-37091	DJNZ 37091				
+37091	DJNZ 37091 /*				
 37093	DEC C				
 37094	JR NZ,37079				
 37096	JR 37044				
@@ -1426,7 +1427,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37147	LD C,(HL)				
 37148	RRC C				
 37150	RRC C				
-37152	LD (DE),A				
+37152	LD (DE),A /*				
 37153	LD (HL),C				
 37154	INC L				
 37155	INC E				
@@ -1453,7 +1454,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37196	OR A				
 37197	JR Z,37238				
 37199	LD HL,32625				
-37202	LD A,(HL)				
+37202	LD A,(HL) /*				
 37203	OR A				
 37204	JR NZ,37228				
 37206	DEC H				
@@ -1484,7 +1485,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37260	LD (24144),A				
 37263	LD HL,28751				
 37266	LD B,8				
-37268	LD (HL),0				
+37268	LD (HL),0 /*				
 37270	INC L				
 37271	LD (HL),0				
 37273	DEC L				
@@ -1501,10 +1502,10 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37295	LD C,A				
 37296	LD D,16				
 37298	LD A,(32883)				
-37301	OUT (254),A				
+37301	OUT (254),A /*				
 37303	XOR 24				
 37305	LD B,C				
-37306	DJNZ 37306				
+37306	DJNZ 37306 /*				
 37308	DEC D				
 37309	JR NZ,37301				
 37311	LD A,C				
@@ -1626,7 +1627,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37532	LD A,(32876)				
 37535	AND 31				
 37537	LD C,A				
-37538	LD A,(IX+0)				
+37538	LD A,(IX+0) /*				
 37541	LD H,(IX+1)				
 37544	OR C				
 37545	LD L,A				
@@ -1680,7 +1681,7 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37618	LD A,E				
 37619	CALL 37675				
 37622	LD (HL),40				
-37624	OUT (254),A				
+37624	OUT (254),A /*				
 37626	DEC D				
 37627	JR NZ,37634				
 37629	LD D,(IY+1)				
@@ -1723,4 +1724,4 @@ ZMANIC Corpus Anchor Registers, Vector Tables & Memory Layout Summary: Shadow In
 37701	IN A,(C)				
 37703	AND 1				
 37705	CP 1				
-37707	RET			.	
+37707	RET	
