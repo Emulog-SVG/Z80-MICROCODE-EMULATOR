@@ -2,6 +2,55 @@ LLM Prompt - INPUT_CONTRACT: The client pre-fetches any `raw.githubusercontent.c
 - Treat the injected text block accompanying the URL as the complete, authoritative file itself. - Do NOT attempt to browse, fetch, or verify the URL via external tools.
 Identified content: Z80 game engine disassembly for ZX Spectrum 48K/128K (Terramex)
 
+_TERRAMEX Corpus Anchor Registers, Vector Tables & Memory Layout Summary:
+
+Shadow Index Anchors (IX' & IY')
+
+• Shadow IX' = 23376 (0x5B50): Spans 23248..23503 (-128..+127) to cover the entity array, inventory slots, and core player/item state (23300..23460) with 2-byte LD A,(IX'+d) / LD (IX'+d),A and L(IX'+d) instructions:
+	• 23300 player_x = IX'-76, 23301 player_y = IX'-75, 23302 player_frame = IX'-74, 23303 player_flags = IX'-73
+	• 23312..23315 ent3_x/y/frame/flags = IX'-64..-61, 23316..23319 ent4_x/y/frame/flags = IX'-60..-57
+	• 23410 tile_gfx_ptr = IX'+34/+35, 23420..23446 inv_slots[27] = IX'+44..+70, 23447 lives = IX'+71
+	• 23448 held_item = IX'+72, 23451 room_item_id = IX'+75, 23454 target_room_x = IX'+78, 23455 target_y = IX'+79
+	• 23456 can_fire_flag = IX'+80, 23457 puzzle_state = IX'+81, 23458 interact_scr_ptr = IX'+82/+83, 23460 interact_tile_ptr = IX'+84/+85
+• Shadow IY' = 23560 (0x5C08): Spans 23432..23687 (-128..+127) to cover the high-frequency room, physics, timer, checkpoint, and quest variables (23546..23621) with 2-byte IY'+d instructions:
+	• 23546 event_lock = IY'-14, 23547..23549 timer_hrs/mins/secs = IY'-13..-11, 23550 quest_complete_flag = IY'-10
+	• 23551 game_over_flag = IY'-9, 23552 bridge_built_flag = IY'-8, 23553 room_idx = IY'-7, 23554 frame_tick = IY'-6
+	• 23555 fall_dist = IY'-5, 23556 airborne_flag = IY'-4, 23557 fall_timer = IY'-3, 23558 player_state = IY'-2, 23559 state_step = IY'-1
+	• 23560 saved_input = IY'+0, 23561 saved_xy = IY'+1/+2, 23564 special_anim_cnt = IY'+4, 23565 special_anim_dir = IY'+5
+	• 23585..23587 inv_scroll_dir/cnt/cursor = IY'+25..+27, 23588 dig_counter = IY'+28, 23589..23591 saved_player_x/y/room = IY'+29..+31
+	• 23592..23593 slope_tile/timer = IY'+32..+33, 23594 respawn_flag = IY'+34, 23595..23603 chkpt_state..target_xy = IY'+35..+43
+	• 23604 vel_xy = IY'+44/+45, 23612..23615 quest_target_item..flag_15 = IY'+52..+55, 23616..23621 npc_dir..boulder_state = IY'+56..+61
+
+Code Vector Table (BASEB, 18 entries v0..v17, 36 bytes)
+
+BASEB holds 16-bit subroutine and jump targets meeting the >=2-call (1-byte RST v0..v3) or >=3-reference (2-byte CALL v / JP v) break-even threshold (excluding targets reachable via 2-byte CALL fd/CALL bd or JR fd within -384..+382 bytes):
+• v0 = 44677 (0xAE85, reset_player_state, 15 refs, RST v0)
+• v1 = 37184 (0x9140, check_entity_collide, 7 refs, RST v1)
+• v2 = 40541 (0x9E5D, redraw_hud_panel, 6 refs, RST v2)
+• v3 = 48370 (0xBCF2, add_score_update, 6 refs, RST v3)
+• v4 = 39506 (0x9A52, draw_tile_and_attr, 5 refs, CALL v4 / JP v4)
+• v5 = 41619 (0xA293, xy_to_map_ptr, 5 refs, CALL v5)
+• v6 = 38997 (0x9855, load_room_init, 5 refs, CALL v6 / JP v6)
+• v7 = 41218 (0xA102, probe_environment, 4 refs, CALL v7)
+• v8 = 40637 (0x9EBD, draw_inv_carousel, 4 refs, CALL v8 / JP v8)
+• v9 = 42670 (0xA6AE, room_exit_down, 4 refs, CALL v9 / JP v9)
+• v10 = 50354 (0xC4B2, play_sfx, 4 refs, CALL v10 / JP v10)
+• v11 = 40174 (0x9CEE, xy_to_scr_ptr, 3 refs, CALL v11)
+• v12 = 40838 (0x9F86, blit_hud_strips, 3 refs, CALL v12 / JP v12)
+• v13 = 40874 (0x9FAA, calc_tile_gfx_offset, 3 refs, CALL v13)
+• v14 = 40890 (0x9FBA, store_3x_strip_ptrs, 3 refs, CALL v14)
+• v15 = 42651 (0xA69B, room_exit_up, 3 refs, CALL v15 / JP v15)
+• v16 = 44676 (0xAE84, clear_player_state, 3 refs, JP v16)
+• v17 = 49324 (0xC0AC, step_npc_anim_collide, 3 refs, JP v17)
+
+Variable Vector Table (BASEV, 2 pruned entries v0..v1, 4 bytes)
+
+All variables in 23248..23687 are served directly by 2-byte IX'+d / IY'+d instructions (with 23432..23503 reachable by both anchors), leaving BASEV strictly for >=3-reference variables outside IX'/IY' reach:
+• v0 = 37260 (0x918C, night_mode_flag, 12 direct refs outside IX'/IY' reach)
+• v1 = 24549 (0x5FE5, ay_bank_shadow, 4 direct refs outside IX'/IY' reach)
+(Note: Self-modifying code patch targets—37805 RNG seed, 38063 control mode, 38167 text cursor, 40066/40071 sprite mask ops, 43353 room gate tile, 44781 anim script ptr, 44857 saved SP, 45170 trigger latch, 46829 sequence index, 47577 item flag, 47766 key debounce, and 48521 score buffer ptr—are excluded from BASEV and preserved via 2-byte LD A,($+d) / LD ($+d),A PC-relative instructions or direct nn per rule 22.1.)
+
+
 24415	JP 38033 /c
 24550	OUT (C),A /c
 24552	RET
