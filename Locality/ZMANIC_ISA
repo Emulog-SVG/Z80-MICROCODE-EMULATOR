@@ -1235,7 +1235,7 @@ warning - translation is always outdated due to evolution of ISA
 36799	LD HL,32911	3	SETFL 1:7 LD A,(IX'-1)	4	SETFL 1:7 (2B, MAIN: 0x88 + 0x17) + LD A,(IX'-1) (2B, MAIN: 0x19 - 1; 32911 = IX' - 1 since IX' = 32912!): sets bit 7 (portal open/flashing flag) directly in-place (-1B vs 5B legacy!)
 36802	SET 7,(HL)	2			Collapsed into SETFL 1:7 LD A,(IX'-1)
 36804	RET	1	RET	1	1B return (64 KB mode)
-36805	LD HL,(32944) /*	3	WORD L(IX'+32) L(IX'-36) SUB A>	5	Entry point 36805: WORD (1B, MAIN: 0xE3) + L(IX'+32) (2B, MAIN: 0x76 + 32; portal_attr_ptr=32944) + L(IX'-36) (2B, MAIN: 0x76 - 36; willy_attr_ptr=32876, promoted to R(IX'-36)) + SUB A> (1B, MAIN: 0x97): 16-bit compare portal_attr_ptr == willy_attr_ptr into Z in one pass (-6B vs 11B legacy!)
+36805	LD HL,(32944) /*	3	CP> LDRD (IX'+32),(IX'-36)	5	Entry point 36805: WORD (1B, MAIN: 0xE3) + L(IX'+32) (2B, MAIN: 0x76 + 32; portal_attr_ptr=32944) + L(IX'-36) (2B, MAIN: 0x76 - 36; willy_attr_ptr=32876, promoted to R(IX'-36)) + SUB A> (1B, MAIN: 0x97): 16-bit compare portal_attr_ptr == willy_attr_ptr into Z in one pass (-6B vs 11B legacy!)
 36808	LD A,(32876)	3			Collapsed into WORD L(IX'+32) L(IX'-36) SUB A>
 36811	CP L	1			Collapsed into WORD L(IX'+32) L(IX'-36) SUB A>
 36812	JR NZ,36831	2	JR NZ,36831	2	Biased MAIN: JR NZ,fd (2B, MAIN: 0x20 + rel8, +14B forward to 36831 within [-128..+382] window)
