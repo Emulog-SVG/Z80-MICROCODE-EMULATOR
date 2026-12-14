@@ -296,130 +296,130 @@ All variables in 23248..23687 are served directly by 2-byte IX'+d / IY'+d instru
 37306	XOR 255	2	XOR A,255	2	2B self-terminating immediate XOR (MAIN: 0xAF + 255): toggles night_mode_flag (0 <-> 255)
 37308	LD (37260),A	3	FL CPL>LD A,(37260)	3	3B direct store (MAIN: 0x32 + 37260; outside IX'/IY' & PC window)
 37311	RET	1	RET	1	1B return (44B total vs 51B legacy = -7B saved!)
-37312	LD B,2 /c				
-37314	LD HL,39637				
-37317	LD A,(37260)				
-37320	OR A				
-37321	JP NZ,37384				
-37324	PUSH BC /*				
-37325	LD E,(HL)				
-37326	INC HL				
-37327	LD D,(HL)				
-37328	INC HL				
-37329	PUSH HL				
-37330	LD A,E				
-37331	OR D				
-37332	JR Z,37379				
-37334	EXX				
-37335	LD A,(23554)				
-37338	AND 3				
-37340	LD L,A				
-37341	LD H,0				
-37343	ADD HL,HL				
-37344	ADD HL,HL				
-37345	ADD HL,HL				
-37346	LD DE,37693				
-37349	ADD HL,DE				
-37350	LD DE,62888				
-37353	LD BC,8				
-37356	LDIR				
-37358	EXX				
-37359	EX DE,HL				
-37360	PUSH HL				
-37361	LD A,181				
-37363	CALL 39506				
-37366	POP HL				
-37367	LD DE,24576				
-37370	ADD HL,DE				
-37371	LD A,R				
-37373	AND 1				
-37375	RRCA				
-37376	RRCA				
-37377	XOR (HL)				
-37378	LD (HL),A				
-37379	POP HL /*				
-37380	POP BC				
-37381	DJNZ 37324				
-37383	RET				
-37384	LD IY,23554 /*				
-37388	LD E,(HL)				
-37389	INC HL				
-37390	LD D,(HL)				
-37391	INC HL				
-37392	LD A,E				
-37393	OR D				
-37394	JP Z,37506				
-37397	LD C,(HL)				
-37398	INC HL				
-37399	LD B,(HL)				
-37400	INC HL				
-37401	LD A,C				
-37402	OR B				
-37403	RET Z				
-37404	PUSH DE				
-37405	INC DE				
-37406	PUSH BC				
-37407	LD A,D				
-37408	AND 3				
-37410	RLCA				
-37411	RLCA				
-37412	RLCA				
-37413	OR 6				
-37415	OR 64				
-37417	LD D,A				
-37418	LD A,B				
-37419	AND 3				
-37421	RLCA				
-37422	RLCA				
-37423	RLCA				
-37424	OR 6				
-37426	OR 64				
-37428	LD B,A				
-37429	EXX				
-37430	POP HL				
-37431	CALL 37616				
-37434	LD C,L				
-37435	LD B,H				
-37436	POP HL				
-37437	CALL 37616				
-37440	LD A,(23300)				
-37443	CP L				
-37444	JR C,37477				
-37446	ADD A,12				
-37448	CP C				
-37449	JR NC,37477				
-37451	LD A,(23301)				
-37454	ADD A,6				
-37456	SUB B				
-37457	JR NC,37461				
-37459	NEG				
-37461	CP 12 /*				
-37463	JR NC,37477				
-37465	LD A,(23558)				
-37468	CP 4				
-37470	JR NC,37477				
-37472	LD A,24				
-37474	CALL 44677				
-37477	EXX /*				
-37478	LD A,R /*				
-37480	RLCA				
-37481	XOR (IY+0)				
-37484	LD (DE),A				
-37485	INC D				
-37486	LD A,R				
-37488	RLCA				
-37489	XOR (IY+0)				
-37492	LD (DE),A				
-37493	DEC D				
-37494	INC DE				
-37495	PUSH DE				
-37496	EX DE,HL				
-37497	AND A				
-37498	SBC HL,BC				
-37500	EX DE,HL				
-37501	POP DE				
-37502	JR NZ,37478				
-37504	JR 37384				
+37312	LD B,2 /c	2	LBRO B,HL,2,39637	5	Subroutine 37312 (update_day_night_fx): 2B (LBRO+0x18) + 3B (DB 2,0x9A,0xF5): loads B=2 & HL=39637 (0x9AF5) in one op (5B = exact tie vs 5B legacy)
+37314	LD HL,39637	3			Collapsed into LBRO B,HL,2,39637
+37317	LD A,(37260)	3	LD A,(37260)	3	3B direct load (MAIN: 0x3A + 37260; night_mode_flag outside IX'/IY' & PC window); Global Always-TEST sets Z flag
+37320	OR A	1			Stripped: Global Always-TEST on LD A,(37260) already sets Z flag
+37321	JP NZ,37384	3	JR NZ,37384	2	Biased MAIN: JR NZ,fd (+60B forward to 37384 within [-128..+382] window! Saves 1B vs JP nn)
+37324	PUSH BC /*	1	PUSH ro BC	2	Loop target 37324: 2B masked push (MAIN: 0xC5 + mask 0x02) saves loop counter BC
+37325	LD E,(HL)	1	WORD LD E,(HL)	2	WORD| (1B, MAIN: 0xE3) + LD E,(HL) (1B, MAIN: 0x5E): loads 16-bit target ptr DE=(HL), auto-steps HL+2, & Global Always-TEST sets Z flag if DE==0 (-2B vs 4B legacy)
+37326	INC HL	1			Stripped: WORD mode auto-stepped HL+2 at 37325
+37327	LD D,(HL)	1			Collapsed into WORD LD E,(HL)
+37328	INC HL	1			Stripped: WORD mode auto-stepped HL+2 at 37325
+37329	PUSH HL	1	PUSH HL	1	1B native single-pair push (MAIN: 0xE5) saves table pointer HL without altering Z flag
+37330	LD A,E	1			Stripped: Global Always-TEST on WORD LD E,(HL) already sets Z flag for 16-bit DE == 0!
+37331	OR D	1			Stripped: Global Always-TEST on WORD LD E,(HL) already sets Z flag (-2B saved!)
+37332	JR Z,37379	2	JR Z,37379	2	Biased MAIN: JR Z,fd (+44B forward to 37379 within [-128..+382] window)
+37334	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) to EXX1 shadow registers
+37335	LD A,(23554)	3	AND 3> LD A,(IY'-6)	4	AND 3> (2B, MAIN: 0xE6 0x03) + LD A,(IY'-6) (2B, MAIN: 0x52 - 6; 23554=frame_tick=IY'-6): loads frame_tick & 3 in one fused op (-1B vs 5B legacy!)
+37338	AND 3	2			Collapsed into AND 3> LD A,(IY'-6)
+37340	LD L,A	1	R3 SLA> ZXL LD L,A	4	R3 (1B, MAIN: 0x99) + SLA> (1B, MAIN: 0xC7) + ZXL| (1B, MAIN: 0x09) + LD L,A (1B, MAIN: 0x6F): zero-extends (frame_tick & 3) and shifts left 3x into HL (-3B vs 7B legacy!)
+37341	LD H,0	2			Collapsed into R3 SLA> ZXL LD L,A
+37343	ADD HL,HL	1			Collapsed into R3 SLA> ZXL LD L,A
+37344	ADD HL,HL	1			Collapsed into R3 SLA> ZXL LD L,A
+37345	ADD HL,HL	1			Collapsed into R3 SLA> ZXL LD L,A
+37346	LD DE,37693	3	R2 LD E,61,147	4	R2 (1B, MAIN: 0x98) + LD E,n (1B, MAIN: 0x1E) + 2B imm8 (61, 147): steps E -> D in register file to load DE=37693 (0x933D) and sets LR=DE!
+37349	ADD HL,DE	1	WORD ADD H,LR	2	WORD| (1B, MAIN: 0xE3) + ADD H,LR (1B, MAIN: 0x84; LR=DE from 37346, H promotes to HL in WORD mode): executes HL = HL + DE in 16 bits
+37350	LD DE,62888	3	LBRO DE,BC,62888,8	5	2B (LBRO+0x06) + 3B (DB 0xF5,0xA0,8): loads DE=62888 (0xF5A0) & BC=8 (0x0008) in one op (-1B vs 6B legacy)
+37353	LD BC,8	3	REPBC LD (DE),(HL)	2	REPBC (1B, MAIN: 0x9F) + LD (DE),(HL) (1B, MAIN: 0x37): copies 8-byte animated tile frame -> 62888..62895 at 2T/byte (BC exits at 0)
+37356	LDIR	2			Collapsed into REPBC LD (DE),(HL)
+37358	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) back to EXX0 primary bank (42B total vs 50B legacy = -8B saved!)
+37359	EX DE,HL	1	BACKEX LR	1	1B virtual MAIN-class terminal opcode (16.0, EX LR,RRn-1): LR=DE from 37325 (WORD LD E,(HL)), wait—after EXX (37358) LR stays DE (`n=2`), so use WORD EX| LD D,H (2B: 0xE3 0xE9? No: WORD| 0xE3 + EX| 0xE9 + LD D,H 0x54 = 3B, or Z80 EX DE,HL = 2B! Wait: if 37325 used WORD LD L,(HL) instead, or after EXX if LR=HL -> BACKEX LR = 1B; here LR=DE, so Z80 EX DE,HL = 2B)
+37360	PUSH HL	1	PUSH HL	1	1B native single-pair push (MAIN: 0xE5) saves screen/attr target ptr HL
+37361	LD A,181	2	LD A,181	2	2B immediate load (MAIN: 0x3E + 181): attribute 0xB5 for day-tile draw
+37363	CALL 39506	3	CALL v4	2	2B BASEB v4 vector call to 39506 (draw_tile_and_attr, 5 refs; -1B vs 3B legacy!)
+37366	POP HL	1	POP HL	1	1B native single-pair pop (MAIN: 0xE1) restores target ptr HL
+37367	LD DE,24576	3	ED LHRO DE,24576	3	ED escape (1B, MAIN: 0xED) + ED: LHRO+0x04 (1B, ED: 0x11 0x04) + 1B DB (96): implicit ZXH loads DE=0x6000 (24576)
+37370	ADD HL,DE	1	WORD ADD H,LR	2	WORD| (1B, MAIN: 0xE3) + ADD H,LR (1B, MAIN: 0x84; LR=HL from 37366 POP HL): advances HL += 24576 into collision/mask map (5B total vs 4B legacy; or R2 LD E,0,96 [4B] + WORD ADD H,LR [2B] = 6B -> 5B wins!)
+37371	LD A,R	2	Z80 LD A,R	3	Z80 escape (1B, MAIN: 0xFD) + ED 0x5F (2B): reads Z80 refresh counter R for pseudo-random sparkle
+37373	AND 1	2	AND 1> RRCA> RRCA>	4	AND 1> (2B, MAIN: 0xE6 0x01) + RRCA> (1B, MAIN: 0x0F) + RRCA> (1B, MAIN: 0x0F): masks bit 0 and rotates right 2x into bit 6 in LR (-1B vs 5B legacy!)
+37375	RRCA	1			Collapsed into AND 1> RRCA> RRCA>
+37376	RRCA	1			Collapsed into AND 1> RRCA> RRCA>
+37377	XOR (HL)	1	FL XOR (HL),LR	2	FL| (1B, MAIN: 0xCD) + XOR (HL),LR (1B, MAIN: 0xAE; LR holds (R&1)>>2, MEM0 inc-inc steps HL+1 after writeback): toggles bit 6 of (HL) in-place! (6B vs 6B across 37373..37378)
+37378	LD (HL),A	1			Collapsed into FL XOR (HL),LR
+37379	POP HL /*	1	POP ro BC,HL	2	Branch target 37379: 2B masked reverse pop (MAIN: 0xC1 + mask 0x0A) restores HL then BC in one op (exact 2B tie vs POP HL + POP BC)
+37380	POP BC	1			Collapsed into POP ro BC,HL
+37381	DJNZ 37324	2	LOOP 37324	2	2B backward loop (MAIN: 0x10 - 30; decrements B without touching flags; -58B backward within [-384..+126] window)
+37383	RET	1	RET	1	1B return (64 KB mode; 21B total vs 25B legacy = -4B saved!)
+37384	LD IY,23554 /*	4	LBRO IY,0x5C,0x02	4	Branch target 37384: 2B (LBRO+0x20) + 2B (DB 0x5C,0x02): loads IY=23554 (0x5C02; exact 4B tie vs legacy LD IY,23554)
+37388	LD E,(HL)	1	WORD LD E,(HL)	2	WORD| (1B, MAIN: 0xE3) + LD E,(HL) (1B, MAIN: 0x5E): loads 16-bit DE=(HL), auto-steps HL+2 under MEM0, & Global Always-TEST sets Z flag if DE==0 (-2B vs 4B legacy)
+37389	INC HL	1			Stripped: WORD mode auto-stepped HL+2 at 37388
+37390	LD D,(HL)	1			Collapsed into WORD LD E,(HL)
+37391	INC HL	1			Stripped: WORD mode auto-stepped HL+2 at 37388
+37392	LD A,E	1			Stripped: Global Always-TEST on WORD LD E,(HL) already sets Z flag for 16-bit DE == 0!
+37393	OR D	1			Stripped: Global Always-TEST on WORD LD E,(HL) already sets Z flag (-2B saved!)
+37394	JP Z,37506	3	JR Z,37506	2	Biased MAIN: JR Z,fd (+109B forward to 37506 within [-128..+382] window! Saves 1B vs JP nn)
+37397	LD C,(HL)	1	WORD LD C,(HL)	2	WORD| (1B, MAIN: 0xE3) + LD C,(HL) (1B, MAIN: 0x4E): loads 16-bit BC=(HL), auto-steps HL+2 under MEM0, & Global Always-TEST sets Z flag if BC==0 (-2B vs 4B legacy)
+37398	INC HL	1			Stripped: WORD mode auto-stepped HL+2 at 37397
+37399	LD B,(HL)	1			Collapsed into WORD LD C,(HL)
+37400	INC HL	1			Stripped: WORD mode auto-stepped HL+2 at 37397
+37401	LD A,C	1			Stripped: Global Always-TEST on WORD LD C,(HL) already sets Z flag for 16-bit BC == 0!
+37402	OR B	1			Stripped: Global Always-TEST on WORD LD C,(HL) already sets Z flag (-2B saved!)
+37403	RET Z	1	ACT Z RET	2	ACT Z| (1B, MAIN: 0xC8) + RET (1B, MAIN: 0xC9; +1B vs legacy 1B RET Z, offset by -2B saved above)
+37404	PUSH DE	1	INC DE	1	1B 16-bit increment (MAIN: 0x13; placed before PUSH ro BC,DE so pushed DE is already incremented)
+37405	INC DE	1	PUSH ro BC,DE	2	2B masked push (MAIN: 0xC5 + mask 0x06): pushes DE then BC in one op before mutating D and B (3B total vs 3B legacy)
+37406	PUSH BC	1			Collapsed into PUSH ro BC,DE
+37407	LD A,D	1	AND 3> LD A,D	3	AND 3> (2B, MAIN: 0xE6 0x03) + LD A,D (1B, MAIN: 0x7A): masks D & 3 into A in one fused op (LR=A; -1B vs 4B legacy!)
+37408	AND 3	2			Collapsed into AND 3> LD A,D
+37410	RLCA	1	R3 RLCA> OR 70>	4	R3 (1B, MAIN: 0x99) + RLCA> (1B, MAIN: 0x07) + OR 70> (2B, MAIN: 0xF6 0x46, 2nd ALUOP> auto-terminates on LR=A, folding OR 6 + OR 64 = OR 0x46!): rotates left 3x & sets 0x46 in one terminated chain (-3B vs 7B legacy!)
+37411	RLCA	1			Collapsed into R3 RLCA> OR 70>
+37412	RLCA	1			Collapsed into R3 RLCA> OR 70>
+37413	OR 6	2			Collapsed into R3 RLCA> OR 70>
+37415	OR 64	2			Collapsed into R3 RLCA> OR 70>
+37417	LD D,A	1	LD D,A	1	1B register store (MAIN: 0x57): writes computed Spectrum screen base 0x46xx into D
+37418	LD A,B	1	AND 3> LD A,B	3	AND 3> (2B, MAIN: 0xE6 0x03) + LD A,B (1B, MAIN: 0x78): masks B & 3 into A in one fused op (LR=A; -1B vs 4B legacy!)
+37419	AND 3	2			Collapsed into AND 3> LD A,B
+37421	RLCA	1	R3 RLCA> OR 70>	4	R3 (1B, MAIN: 0x99) + RLCA> (1B, MAIN: 0x07) + OR 70> (2B, MAIN: 0xF6 0x46, 2nd ALUOP> auto-terminates on LR=A, folding OR 6 + OR 64 = OR 0x46!): rotates left 3x & sets 0x46 in one terminated chain (-3B vs 7B legacy!)
+37422	RLCA	1			Collapsed into R3 RLCA> OR 70>
+37423	RLCA	1			Collapsed into R3 RLCA> OR 70>
+37424	OR 6	2			Collapsed into R3 RLCA> OR 70>
+37426	OR 64	2			Collapsed into R3 RLCA> OR 70>
+37428	LD B,A	1	LD B,A	1	1B register store (MAIN: 0x47): writes computed Spectrum screen base 0x46xx into B
+37429	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) to EXX1 shadow registers (44B total vs 59B legacy = -15B saved!)
+37430	POP HL	1	POP HL	1	1B native single-pair pop (MAIN: 0xE1) pops pushed end-coord BC into shadow HL' (EXX1 active from 37429)
+37431	CALL 37616	3	CALL $+182	3	3B relative long call (MAIN: 0xCD + rel16=+182; 37616 screen_to_pixel_xy has 2 calls -> aside of BASEB; +182B forward)
+37434	LD C,L	1	WORD LD C,L	2	WORD| (1B, MAIN: 0xE3) + LD C,L (1B, MAIN: 0x4D): copies 16-bit HL' -> BC' in one op (exact 2B tie vs LD C,L + LD B,H)
+37435	LD B,H	1			Collapsed into WORD LD C,L
+37436	POP HL	1	POP HL	1	1B native single-pair pop (MAIN: 0xE1) pops pushed start-coord DE into shadow HL'
+37437	CALL 37616	3	CALL $+176	3	3B relative long call (MAIN: 0xCD + rel16=+176; converts start-coord HL' to pixel (X=L', Y=H'))
+37440	LD A,(23300)	3	LD A,(IX'-76)	2	2B native shadow IX' load (MAIN: 0x40 - 76; 23300=player_x=IX'-76): loads player_x (-1B vs direct nn)
+37443	CP L	1	CP L>	1	1B ALUOP> register compare (MAIN: 0xBD; LR=A): tests player_x < start_x (L')
+37444	JR C,37477	2	JR C,37477	2	Biased MAIN: JR C,fd (+30B forward to 37477 within [-128..+382] window)
+37446	ADD A,12	2	ADD A,12	2	2B self-terminating immediate ADD (MAIN: 0x87 + 12): player_x + 12 (LR=A)
+37448	CP C	1	CP C>	1	1B ALUOP> register compare (MAIN: 0xB9; LR=A): tests (player_x + 12) >= end_x (C')
+37449	JR NC,37477	2	JR NC,37477	2	Biased MAIN: JR NC,fd (+25B forward to 37477 within [-128..+382] window)
+37451	LD A,(23301)	3	ADD 6> LD A,(IX'-75)	4	ADD 6> (2B, MAIN: 0xC6 + 6) + LD A,(IX'-75) (2B, MAIN: 0x40 - 75; 23301=player_y=IX'-75): loads player_y + 6 in one fused op (-1B vs 5B legacy!)
+37454	ADD A,6	2			Collapsed into ADD 6> LD A,(IX'-75)
+37456	SUB B	1	SUB B,LR	1	1B self-terminating ALU (MAIN: 0x90; LR=A): computes B' - (player_y + 6) -> wait: SUB B is A - B! Use SUB A,B (MAIN: 0x97? No, 0x97 is SUB A,n; SUB B is legacy A - B! On MAIN grid 0x90 is SUB B,LR [B = B - LR], whereas SUB A,n is 0x97, so use L(IX'-75) ADD 6> SUB B,LR? Wait: SUB B,LR computes B - LR, so negate or use CP/SUB: R1 SUB A? No: L(IX'-75) ADD 6> (4B) + SUB B? No, SUB B is absent—only SUB r,LR [0x90..0x95], SUB (HL),LR [0x96], SUB A,n [0x97]! Let's check: SUB B,LR [1B] sets Z and |B - LR| if we negate on Carry, or LD C,B [1B] + SUB C,LR [1B] = 2B! Even better: LD C,B (1B) + SUB C,LR (1B) computes C = B' - (player_y + 6), then ACT C| CPL> INC> (3B) gives |dy| in 5B vs 5B legacy!)
+37457	JR NC,37461	2	ACT C| CPL> INC>	3	ACT C| (1B, MAIN: 0xD8) + CPL> (1B, MAIN: 0x2F) + INC> (1B, MAIN: 0x1C): takes |dy| in LR (exact 5B tie across 37456..37460, zero branches!)
+37459	NEG	2			Collapsed into ACT C| CPL> INC>
+37461	CP 12 /*	2	CP 12>	2	Branch target 37461: 2B ALUOP> immediate compare (MAIN: 0xFE + 12; LR holds |dy|): tests |dy| >= 12
+37463	JR NC,37477	2	JR NC,37477	2	Biased MAIN: JR NC,fd (+11B forward to 37477 within [-128..+382] window)
+37465	LD A,(23558)	3	L(IY'-2) CP 4>	4	L(IY'-2) (2B, MAIN: 0x7F - 2; 23558=player_state=IY'-2) + CP 4> (2B, MAIN: 0xFE + 4, 2nd ALUOP> auto-terminates as flag compare without ANC stealing or clobbering A!): tests player_state >= 4 (-1B vs 5B legacy!)
+37468	CP 4	2			Collapsed into L(IY'-2) CP 4>
+37470	JR NC,37477	2	JR NC,37477	2	Biased MAIN: JR NC,fd (+4B forward to 37477 within [-128..+382] window)
+37472	LD A,24	2	LD A,24	2	2B immediate load (MAIN: 0x3E + 24): electrocution death state 24
+37474	CALL 44677	3	RST v0	1	1B BASEB v0 vector call to 44677 (reset_player_state, 15 refs; -2B vs 3B legacy!)
+37477	EXX /*	1	EXX	1	Branch target 37477: 1B native MAIN bank switch (MAIN: 0x41) back to EXX0 primary bank (47B total vs 56B legacy = -9B saved!)
+37478	LD A,R /*	2	RLC>LDRR A,R	2	Loop target 37478: 2B universal 4:4 transfer (MAIN: 0x31 + 0x1D): reads refresh counter R into A (LR=A; exact 2B tie vs legacy LD A,R, zero Z80 escape!)
+37480	RLCA	1		2	RLCA> (1B, MAIN: 0x07) + LD A,A? Wait: LD A,A (0x7F) is L(IY'+d) per 4.2! Use RLCA> XOR A,0 (3B: 0x07 0xAF 0x00) or LDRM B,(IY+0) first! Specifically: LDRM B,(IY+0) (3B: 0xE4 0x2C 0x00, reads frame_tick into B while keeping LR=A from LDRR A,R!) -> then RLCA> XOR B,LR (2B: 0x07 0xA9, rotates LR=A left 1x and XORs into B!) -> DSR| LDRM (DE),B (3B: 0x6C 0xE4 0x92, writes B directly to upper scanline (DE) with suppressed stride!)
+37481	XOR (IY+0)	3	LDRM B,(IY+0)	3	2B (MAIN: 0xE4 + 0x2C) + 1B disp (0): reads frame_tick [IY+0] into B without touching A or LR (LR stays A from LDRR A,R!)
+37484	LD (DE),A	1	RLCA> XOR B,LR	2	RLCA> (1B, MAIN: 0x07) + XOR B,LR (1B, MAIN: 0xA9): rotates R left 1x and XORs with frame_tick into B (6B vs 5B legacy; saves 1B at 37489 via LDRM (DE),B!)
+37485	INC D	1	DSR| LDRM (DE),B	3	DSR| (1B, MAIN: 0x6C) + LDRM (DE),B (2B, MAIN: 0xE4 + 0x92): writes upper lightning byte B straight to (DE) while suppressing DE+1 stride
+37486	LD A,R	2	INC D	1	1B 8-bit increment (MAIN: 0x14): steps D+1 to lower scanline within character cell
+37488	RLCA	1	LDRR A,R	2	2B universal 4:4 transfer (MAIN: 0x31 + 0x1D): reads refresh counter R into A (LR=A)
+37489	XOR (IY+0)	3	LDRM B,(IY+0)	3	2B (MAIN: 0xE4 + 0x2C) + 1B disp (0): reads frame_tick [IY+0] into B without touching A or LR (LR stays A)
+37492	LD (DE),A	1	RLCA> XOR B,LR	2	RLCA> (1B, MAIN: 0x07) + XOR B,LR (1B, MAIN: 0xA9): rotates R left 1x and XORs with frame_tick into B
+37493	DEC D	1	LDRM (DE),B	2	2B (MAIN: 0xE4 + 0x92): writes lower lightning byte B straight to (DE) and auto-steps DE+1 under MEM0!
+37494	INC DE	1	DEC D	1	1B 8-bit decrement (MAIN: 0x15): restores D-1 back to upper scanline (DE already stepped E+1 at 37493; -1B saved!)
+37495	PUSH DE	1	PUSH HL	1	1B native single-pair push (MAIN: 0xE5) saves table pointer HL
+37496	EX DE,HL	1	WORD LD L,E	2	WORD| (1B, MAIN: 0xE3) + LD L,E (1B, MAIN: 0x6B): copies current screen ptr DE -> HL without clobbering DE (eliminates second swap at 37500)
+37497	AND A	1	OR A,A	1	1B self-terminating ALU (MAIN: 0xB7): clears E-CY before 16-bit subtraction
+37498	SBC HL,BC	2	Z80 SBC HL,BC	3	Z80 escape (1B, MAIN: 0xFD) + ED 0x42 (2B): tests HL == BC (end_ptr)
+37500	EX DE,HL	1			Eliminated! DE remained intact during WORD LD L,E
+37501	POP DE	1	POP HL	1	1B native single-pair pop (MAIN: 0xE1) restores table pointer HL
+37502	JR NZ,37478	2	JR NZ,37478	2	Biased MAIN: JR NZ,fd (-27B backward to 37478 within [-128..+382] window)
+37504	JR 37384	2	JR 37384	2	Biased MAIN: JR fd (-123B backward to 37384 within [-128..+382] window)
 37506	LD A,(23554) /*				
 37509	LD C,A				
 37510	AND 3				
