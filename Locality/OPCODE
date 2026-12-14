@@ -55,7 +55,7 @@ DEC C	DEC>	DEC L	L(IY+d)	LD C,L	LD E,L	LD ($+d),A	LD A,L	MEM5:	R7|	XOR L,LR	CP/A
 LD C,n	LD E,n	LD L,n	LD A,n	LD C,(HL)	LD E,(HL)	LD L,(HL)	LD A,(HL)	MEM6:	R8|	XOR (HL),LR	CP/ANC (HL)>	ADC n>	SBC n>	XOR n>	CP/ANC n>
 RRC>	RR>	CPL>	EPRR n	LD C,A	LD E,A	LD L,A	L(IY'+d)	MEM7:	REPBC|	XOR A,n	CP/ANC A>	RST v0	RST v1	RST v2	RST v3
 The virtual active opcodes row :															_
-vrBACKEX LR	vrL(IX'+d)	vrR(IX'+d)	vrL(IY'+d)	vrR(IY'+d)	vrRIU ro	vrRID ro 	vrWREV|	.	.	.	.	.	.	.	.
+vrBACKEX LR	vrL(IX'+d)	vrR(IX'+d)	vrL(IY'+d)	vrR(IY'+d)	vrRIU ro	vrRID ro 	vrWREV|	vrDSS|	.	.	.	.	.	.	.
 The ED page															_
  ---	 ---	 ---	 ---	IN B,(BC)	IN D,(BC)	IN H,(BC)	IN F,(BC)	 ---	 ---	LDI	LDD	ACT ERR|	ACT INT|	ACT O|	ACT NO|
 LBRO' n	LDRO' n	LLRO' n	LHRO' n	OUT (BC),B	OUT (BC),D	OUT (BC),H	OUT (BC),0	 ---	 ---	CPI	CPD	POP ro'	 ---	 ---	 ---
