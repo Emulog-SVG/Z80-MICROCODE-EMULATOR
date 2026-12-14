@@ -50,6 +50,8 @@ All variables in 23248..23687 are served directly by 2-byte IX'+d / IY'+d instru
 • v1 = 24549 (0x5FE5, ay_bank_shadow, 4 direct refs outside IX'/IY' reach)
 (Note: Self-modifying code patch targets—37805 RNG seed, 38063 control mode, 38167 text cursor, 40066/40071 sprite mask ops, 43353 room gate tile, 44781 anim script ptr, 44857 saved SP, 45170 trigger latch, 46829 sequence index, 47577 item flag, 47766 key debounce, and 48521 score buffer ptr—are excluded from BASEV and preserved via 2-byte LD A,($+d) / LD ($+d),A PC-relative instructions or direct nn per rule 22.1.)
 
+warning - translation is always outdated due to evolution of ISA
+
 24415	JP 38033	3	JP $+13615	3	3B relative long jump (MAIN: 0xCF + rel16=+13615; position-independent across 64 KB space)
 24550	OUT (C),A	2	IORQ LD (BC),A	2	Entry point 24550: IORQ (1B, MAIN: 0xD3) + LD (BC),A (1B, MAIN: 0x02): writes A to port (BC) with auto-disarmed stride
 24552	RET	1	RET	1	1B return (64 KB mode)
