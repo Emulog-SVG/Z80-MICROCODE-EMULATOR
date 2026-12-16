@@ -24,6 +24,25 @@ LFU-Cached BASER Register Allocation (EXX2 & EXX3, SP & PC Included):
 • Bank-2/3 Access & Ribbon Discipline: Byte slots across EXX2 (B2..A2) and EXX3 (B3..A3) are directly accessible in 2 bytes from EXX0 via zero-displacement LXRM n (MAIN: 0xD3, RIGHT -> LEFT) and XLRM n (MAIN: 0xD4, LEFT -> RIGHT), while all 16 pairs across EXX2 (WA2..PC2) and EXX3 (WA3..PC3) are directly accessible in 2 bytes via 16-bit LDXRM n (MAIN: 0xF9) and XLDRM n (MAIN: 0xFB) or 1-byte virtual modifiers vrWORD2| / vrWORD3|, leaving EXX0 (ptr = 0, working registers) and EXX1 (ptr = 1, IX' = 23688 [$5C88], IY' = 23610 [$5C3A]) undisturbed.
 • EXX2 Allocation (16 bytes across all 8 pairs, SP2 & PC2 Included — Primary ROM Interpreter, Workspace & Stack Pointers): ; • WA2 (pair 16): W2 = ERR_NR ($5C3A), A2 = FLAGS ($5C3B) ; • BC2 (pair 17): CH_ADD ($5C5D..$5C5E, current BASIC character pointer, 20 refs) ; • DE2 (pair 18): STKEND ($5C65..$5C66, calculator stack end pointer, 19 refs) ; • HL2 (pair 19): E_LINE ($5C59..$5C5A, edit line / workspace start, 15 refs) ; • IX2 (pair 20): PROG ($5C53..$5C54, BASIC program start, 13 refs) ; • IY2 (pair 21): WORKSP ($5C61..$5C62, temporary workspace pointer, 12 refs) ; • SP2 (pair 22): ERR_SP ($5C3D..$5C3E, error recovery stack pointer, 11 refs) ; • PC2 (pair 23): CURCHL ($5C51..$5C52, current I/O channel descriptor pointer, 11 refs) ; • EXX3 Allocation (16 bytes across all 8 pairs, SP3 & PC3 Included — Secondary Screen, System & Variable Area Pointers): ; • WA3 (pair 24): W3 = TVFLAG ($5C3C), A3 = FLAGS2 ($5C6A) ; • BC3 (pair 25): ATTR_T ($5C8F..$5C90, temporary attribute / mask pair, 10 refs) ; • DE3 (pair 26): X_PTR ($5C5F..$5C60, syntax error marker pointer, 9 refs) ; • HL3 (pair 27): CHANS ($5C4F..$5C50, channel information area base, 8 refs) ; • IX3 (pair 28): K_CUR ($5C5B..$5C5C, editor cursor address pointer, 8 refs) ; • IY3 (pair 29): T_ADDR ($5C74..$5C75, syntax table scan pointer, 8 refs) ; • SP3 (pair 30): VARS ($5C4B..$5C4C, BASIC variables area base, 7 refs)
 • PC3 (pair 31): STKBOT ($5C63..$5C64, calculator stack bottom pointer, 7 refs)
+ZXROM Corpus Anchor Registers, Vector Tables & Memory Layout Summary (Addendum):
+
+1. RST Trampoline Bypass & Unified Vector Table Consolidation (v0..v141, 142 entries — 284 bytes, Zero Unused Padding):
+• Trampoline Elimination Rule: Legacy Z80 RST entry points at $0010 (PRINT_A_1 -> JP 5618), $0020 (NEXT_CHAR -> CALL 116; JR 28), and $0028 (FP_CALC -> JP 13147) are pure jump/call trampolines; all callers bypass the trampoline addresses and target the underlying routine entry points directly, while inline-setup RST routines at $0008 (ERROR_1), $0018 (GET_CHAR), and $0030 (BC_SPACES) retain their native entry addresses:
+  - v78 = 8     ($0008, ERROR_1 — retained; executes inline CH_ADD/X_PTR setup before JR ERROR_2 [$0053])
+  - v79 = 5618  ($15F2, PRINT_A_2 — repaired from $0010 trampoline; CALL $+dd or CALL v79)
+  - v80 = 24    ($0018, GET_CHAR — retained; inline fetch + SKIP_OVER loop)
+  - v81 = 13147 ($335B, CALCULATE — repaired from $0028 trampoline; CALL $+dd or CALL v81)
+  - v82 = 48    ($0030, BC_SPACES — retained; executes inline WORKSP stack push before JP $169E)
+• Duplicate Slot Reclamation ($0020 / $0074 Merge) & Constant Addition:
+  - Bypassing the $0020 (NEXT_CHAR) trampoline merges its target ($0074, CH_ADD_PLUS_1) into existing v35 = 116 ($0074), freeing 1 vector slot and shifting v82 -> v81 and v83 -> v82.
+  - The freed tail slot is assigned to high-reuse 16-bit constant $FFFF (-1): v141 = 65535 ($FFFF, -1 constant for LDRM rr,v141 in START [$0002], KEY_SCAN [$0290], etc.), preserving the exact 142-entry (284-byte) zero-padding table footprint.
+
+2. Legacy-to-ISA-4B Page & Opcode Discipline for ZXROM Translation:
+• ED-Page Escape Accounting (+1B): Instructions located on the ED grid rather than MAIN—including DI (ED: 0xF3), EI (ED: 0xFB), RETN (ED: 0x45), SCF (ED: 0x38), CCF (ED: 0x3F), RCF (ED: 0x2F), NEG (ED: 0x44), DA> (ED: 0x28), LDIR/LDDR (ED: 0xB8/0xB9), CPIR/CPDR (ED: 0xBA/0xBB), EX DE,HL (ED: 0xEB), EX (SP),HL (ED: 0xE3), IM 0/1/2 (ED: 0x46/0x66/0x76)—must be emitted with explicit ED escape accounting (+1B over legacy 1B MAIN forms where applicable).
+• Direct MAIN Single-Byte Forms Preferred Over 2-Byte 4:4 / Masked Forms:
+  - Use 1-byte MAIN: 0xAF (XOR A,A) instead of 2-byte XORRM A,A, and 1-byte MAIN: 0xE1 / MAIN: 0xE5 (POP HL / PUSH HL) instead of 2-byte masked POP HL / PUSH HL sweeps whenever only HL is stacked.
+  - Under MEM0:HL (default Stride=no_stride), stationary reads/writes such as LD A,(HL) (MAIN: 0x7E) execute in 1 byte without DSR|, reserving STEPII| / STEPDD| or MEM1/MEM2 for sequential streams.
+
 
 warning - translation is always outdated due to evolution of ISA
 
