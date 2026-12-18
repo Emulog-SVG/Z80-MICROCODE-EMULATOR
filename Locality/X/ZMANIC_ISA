@@ -14,6 +14,33 @@ ZMANIC Corpus Layout Summary Addendum — LFU-Cached BASER Register Allocation (
    - IY' (33851): hiscore (IY'-28..-23), score (IY'-18..-13), music_note_idx (IY'+32), pause_mute_flags (IY'+33).
    - BASEV (up to 32 entries v0..v31): General-purpose vector table populated strictly by total reference frequency across all instructions (vrLD A,(v), vrLD (v),A, vrLD HL,v, vrLD v,HL, CP (v),n, and 16-bit (v) operands) whenever a variable or constant meets break-even savings over inline addressing (e.g., v0 = 33799 cavern_idx, v1 = 32875 willy_air_state, v2 = 24433 kong_attr_addr, v3 = 23558 room_switch1_addr, v4 = 23570 room_switch2_addr, plus high-frequency constants/ports such as 33836 score_100s, 49150 port_bffe, 61438 port_effe, 63486 port_f7fe, and 31 port_kempston).
 
+ZMANIC Corpus Layout Summary Addendum — LFU-Cached BASER Register Allocation (Full EXX2 & EXX3, Including SP2–3 & PC2–3):
+ - Backing Architecture: All 32 GPR pairs (64 bytes, 0x00..0x3F) and 32 MEM* status words (128 bytes, 0x40..0xBF) are LFU-cached from DRAM at ((BASEO + BASER) << 8), pre-populated at boot with zero cold-start preload instructions; variables promoted into EXX2 and EXX3 reside in the LFU-cached register frame rather than separate DRAM variable pages.
+ - Bank-2/3 Access & Ribbon Discipline: All 24 byte slots across B2..A2 and B3..A3 are directly accessible in 2 bytes from EXX0 via zero-displacement LXRM n (RIGHT -> LEFT) and XLRM n (LEFT -> RIGHT), while all 16 16-bit pairs across EXX2 (BC2..AW2, including SP2 and PC2) and EXX3 (BC3..AW3, including SP3 and PC3) are directly accessible in 2 bytes via LDXRM n / XLDRM n and LXRR n (or 1-byte EXX / EX AF,AF' after vrRIU 0x0F [2B]), leaving EXX0 (ptr = 0, working registers + live SP0/PC0) and EXX1 (ptr = 1, IX' = 32912 [0x8090], IY' = 33851 [0x843B]) undisturbed.
+ - EXX2 Allocation (16 bytes across all 8 pairs — Primary Hot Game, Willy & Conveyor State):
+   - WA2 (pair 16): W2 = willy_air_state (32875, 10 refs), A2 = anim_frame (32988, 14 refs).
+   - BC2 (pair 17): B2 = cavern_idx (33799, 10 refs), C2 = willy_y (32872, 8 refs).
+   - DE2 (pair 18): D2 = willy_dir (32874, 7 refs), E2 = willy_phase (32873, 6 refs).
+   - HL2 (pair 19): HL2 = willy_attr_ptr (32876..32877, 16-bit pointer, 5 refs).
+   - IX2 (pair 20): IXH2 = border_col (32883, 3 refs), IXL2 = air_col (32956, 4 refs).
+   - IY2 (pair 21): IYH2 = bg_tile (32800, 6 refs), IYL2 = wall_tile (32827, 5 refs).
+   - SP2 (pair 22): SP2 = convey_attr_ptr (32880..32881, 16-bit pointer, 2 refs; direct 2B LDXRM/LXRR access).
+   - PC2 (pair 23): PC2 = portal_scr_ptr (32946..32947, 16-bit pointer, 2 refs; direct 2B LDXRM/LXRR access).
+ - EXX3 Allocation (16 bytes across all 8 pairs — Secondary Room, HUD, Hazard & Tile State):
+   - WA3 (pair 24): W3 = demo_timer (33882, 6 refs), A3 = lives (33879, 5 refs).
+   - BC3 (pair 25): B3 = key_active_cnt (32884, 4 refs), C3 = room_obj_state (32987, 5 refs).
+   - DE3 (pair 26): D3 = kempston_flag (33881, 4 refs), E3 = cheat_idx (33885, 5 refs).
+   - HL3 (pair 27): HL3 = portal_attr_ptr (32944..32945, 16-bit pointer, 2 refs).
+   - IX3 (pair 28): IXH3 = air_sub (32957, 4 refs), IXL3 = extra_life_flash (33880, 3 refs).
+   - IY3 (pair 29): IYH3 = hazard1_tile (32845, 3 refs), IYL3 = hazard2_tile (32854, 3 refs).
+   - SP3 (pair 30): SP3 = convey_tile:convey_dir (32836 / 32879, packed 16-bit pair; 2B LDXRM/LXRR fetch into DE/HL).
+   - PC3 (pair 31): PC3 = crumble_tile:convey_len (32818 / 32882, packed 16-bit pair; 2B LDXRM/LXRR fetch into DE/HL).
+ - Remaining Variables & Vectors (Served via EXX1 IX'/IY'+d, PC-Relative SMC & General-Purpose BASEV):
+   - IX' (32912): solar_tile (IX'-103), switch_tile (IX'-43), willy_jump_idx (IX'-34), portal_open_flag (IX'-1), plus guardian/key struct arrays (32885..32989).
+   - IY' (33851): hiscore (IY'-28..-23), score (IY'-18..-13), music_note_idx (IY'+32), pause_mute_flags (IY'+33).
+   - BASEV (up to 32 entries v0..v31): General-purpose vector table populated strictly by total reference frequency across all instructions (vrLD A,(v), vrLD (v),A, LD HL,v, LD v,HL, LXRM/XLRM (IO:v), LDXRM/XLDRM (IO:v), LBRM/LDRM (v), ADDRM–XORRM (v), *PRR (v), BPRI (v), BOR (v), BOC v>, CP (v),n, and 16-bit (v) operands) whenever a variable, pointer, constant, or I/O port meets break-even savings over inline addressing (e.g., v0 = 24433 kong_attr_addr, v1 = 23558 room_switch1_addr, v2 = 23570 room_switch2_addr, plus high-frequency constants/ports/BOC descriptors such as 33836 score_100s, 49150 port_bffe, 61438 port_effe, 63486 port_f7fe, and 31 port_kempston).
+
+
 warning - translation is always outdated due to evolution of ISA
 
 2935	3461		0,848020803		
