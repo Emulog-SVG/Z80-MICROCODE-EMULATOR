@@ -1,111 +1,146 @@
 
-L1X v2.0 Architectural Specification
+L1X v3.0 Architectural Specification
 
-Level-1 eXpander: Compositional Frontend Engine & Instruction Length Architecture
+Level-1 eXpander: Compositional DAG-Trie Frontend & Instruction Length Architecture
 
-1. Architectural Overview & Pipeline Position
+1. Architectural Overview & Core Invariants
 
-L1X v2.0 is a slave, stateless byte-expansion and instruction-length engine integrated into the x86-64 processor frontend between the compressed instruction cache (L1C / Fetch Buffer) and the core x86-64 opcode body decoder:
+L1X v3.0 is a slave, stateless byte-expansion and instruction-length engine positioned between the compressed instruction cache hierarchy (L3 → L2 → L1C → Fetch Buffer) and the core x86-64 opcode body decoder. It eliminates redundant x86-64 encoding overhead (REX, VEX, EVEX, SIB, repeated immediates, and boilerplate instruction sequences) across cache transfers while keeping the downstream decoder and BTB completely blind to compression.
 Показать код
 Скачать диаграмму в формате SVG
 
-Core Design Principles
+Foundational Design Invariants
 
-1. Strict Separation of Length and Semantics: L1X assumes 100% of instruction boundary detection, prefix expansion, and compressed RIP span accounting (L_comp). The downstream core decoder is completely blind to dictionary slots, n-grams, and compression modes, receiving standard pre-sliced x86-64 instruction bodies.
-2. Energy-Proportional Wire Reduction: Eliminates redundant REX, VEX, EVEX, and SIB boilerplate across L3, L2, and L1C transfers, cutting code footprint by 40–60% and reducing frontend fetch/decode energy per instruction.
-3. Zero-Fault Resilience (Valid == 0 Bypass): Any unpopulated dictionary slot defaults to a 1:1 raw x86-64 passthrough with zero traps, stalls, or mode switches.
+1. Strict Separation of Length and Semantics: L1X owns 100% of instruction boundary detection, trie expansion, constant synthesis, and compressed RIP delta accounting (L_comp). The downstream core decoder receives pre-sliced, architecturally valid x86-64 instruction bodies (1–15 B each) and never inspects dictionary slots, trie nodes, or n-gram boundaries.
+2. Energy-Proportional Wire Reduction: Eliminates repeated prefix, addressing, and constant boilerplate across L3, L2, and L1C transfers, shrinking code footprint by 50–70% and lowering dynamic frontend energy per instruction under a fixed TDP wall.
+3. Zero-Fault Resilience (Valid == 0 Bypass): Any unpopulated slot (Valid == 0) defaults to a 1:1 raw x86-64 passthrough with zero traps, faults, or stream escape overhead.
 
-2. Two-Tier Palette & Configuration Modes (L1X_CFG)
+2. Three-Tier Storage Hierarchy (ROM + SRAM + LFU 2T eDRAM)
 
-The L1X palette spans 4,096 slots (0x000–0xFFF) partitioned into a permanent, vendor-standardized Tier-0 Baseline and a dynamically loadable Tier-1 Process Extension:
+The L1X address space spans 32,768 virtual slots (0x0000–0x7FFF, 15-bit index) backed by a three-tier latency and capacity hierarchy:
 
-Tier	Slot Range	Backing Hardware	Owner	Role
+Tier	Slot Range	Backing Hardware	Capacity	Access Latency	Role & Residency Policy
 Tier 0: Vendor Baseline
-	0 – 63 (or 0 – 127)	Hardwired Silicon ROM / Gates (0-cycle lookup)	CPU Vendor ISA (AMD / Intel)	Permanent 3-level baseline tree (Prefix + Opcode + ModR/M/SIB + hot fused n-grams). Compilers (-march=x86-l1x) and JITs target Tier 0 directly at boot.
-Tier 1: Dynamic Extension
-	64 – 4095 (or 128 – 4095)	Loadable 8 KB / 16 KB SRAM (1-cycle parallel lookup)	OS Repacker / PGO Tuner	Process-specific n-grams, AVX2/AVX-512 templates, and whole-loop tokens allocated on demand (Valid == 0 = no-fail bypass).
+	0 – 63 (or 0 – 127)	Hardwired Silicon ROM / Gates	64 / 128 nodes (~0.5 KB)	0 cycles	Official AMD/Intel 3-level baseline tree (Prefix + Op + ModR/M/SIB + #UD controls). Always resident at boot; compilers (-march=x86-l1x) target Tier 0 directly.
+Tier 1A: Fast Process Dictionary
+	64/128 – 4,095	Flip-Flops + 6T SRAM	16.0 KB	0–1 cycle	Pinned process-global roots, hot single-instruction templates, shared suffixes, and latency-critical inner-loop entry nodes.
+Tier 1B: Deep N-Gram & Loop Store
+	4,096 – 32,767	LFU-Paged 2T Gain-Cell eDRAM	256.0 KB	2–3 cycles	Dynamically paged store holding 40,000–60,000+ compositional n-grams, unrolled SIMD kernels, and constant-folded basic blocks.
 
 
 Configurable Topology Modes (L1X_CFG.MODE)
 
-• Mode A (000) — Flat 256: Single flat 256-slot table (0x00–0xFF, strictly 1-byte tokens + raw tail). Upper SRAM banks (256..4095) power-gated. Ideal for instant Quick-Pack and low-power cores.
-• Mode B (001) — Compositional 4K (Root + Leaf): 1-byte Tier-0/Root tokens (0xxxxxxx, 0..127) paired with 2-byte Tier-1 tokens (1xxxxxxx yyyyyyyy, 128..4095) across 3-stage XLAT_Depth.
-• Mode C (010) — Flat 4K Macro-Palette: Unsplit 4,096-slot table storing full multi-instruction macro-blocks and PGO-tuned loop bodies.
-• Mode D (011) — Canonical Prefix Codebook: Stateless, byte-aligned canonical prefix code for zero-profile compression on unpacked binaries.
-• Mode F (111) — Raw Bypass: L1X SRAM power-gated; 100% 1:1 x86-64 passthrough (automatically forced when CS.L == 0 in 32-bit legacy/compatibility mode).
+• Mode A (000) — Flat 256: Single flat 256-slot table (0x00–0xFF, strictly 1B tokens + raw tail). Upper SRAM/eDRAM power-gated for instant Quick-Pack and ultra-low-power cores.
+• Mode B (001) — Compositional DAG Trie (Default): 1B Tier-0/Root tokens (0xxxxxxx, 0..127) + 2B Tier-1A/1B tokens (1xxxxxxx yyyyyyyy, 128..32,767) walking arbitrary-depth DAG chains.
+• Mode C (010) — Canonical Prefix Codebook: Stateless, byte-aligned canonical prefix code for zero-profile compression on unpacked binaries.
+• Mode F (111) — Raw Bypass: All L1X arrays power-gated; 100% 1:1 x86-64 passthrough (automatically enforced when CS.L == 0 in 32-bit legacy/compatibility mode).
 
-3. 3-Stage XLAT_Depth & 16 KB Zero-Fault SRAM Architecture
+3. Structurally Typed DAG Trie & Monotonic Chaining (Node_Type)
 
-To match the orthogonal structure of x86-64 (Prefix → Opcode → ModR/M + SIB) without serial multi-cycle cascades, Tier-1 SRAM is split into three physically separate arrays read in parallel after 0-cycle Tier-0/Stage-1 dispatch:
+Rather than rigid fixed-depth tables, L1X organizes dictionary entries as a structurally typed Directed Acyclic Graph (DAG) trie. Every node carries a 2-bit Node_Type governing instruction boundaries and traversal:
 
-Memory Array	Technology	Capacity	Entries	Stored Payload
-Stage 1: Root / Dispatch
-	Flip-Flops + 6T SRAM	4.0 KB	1,024 (128 1B + 896 2B)	XLAT_Depth[1:0], Is_NGram, S1_Bytes (0–3B), S2_Idx (9b), S3_Idx (8b), Tail_Meta.
-Stage 2: Opcode Core
-	6T SRAM (Bank A)	1.5 KB	512 (9-bit index)	0F / 0F38 / 0F3A escape + primary opcode byte (1–3 B) + Has_ModRM flag.
-Stage 3: ModR/M + SIB
-	6T SRAM (Bank B)	0.75 KB	256 (8-bit index)	Hot ModR/M + optional SIB (1–2 B) + Disp_Len (0, 1, 4 B).
-Extended Macro Pool
-	6T SRAM	9.75 KB	Variable (2B-aligned)	Multi-instruction n-gram bodies (4–16 B) and long EVEX templates.
-Total L1X Memory
-	—	16.0 KB	—	(Scales down to 8.0 KB compact profile by halving Stage 1/2/3 & Pool).
+Node_Type	Structural Role	Hardware Action & Next-Hop Rule	Structural Invariant
+00 (Intra_Frag)
+	Intra-Instruction Fragment	Emits 1–4 B (REX/VEX/EVEX/Opcode/ModR/M) + steps to Next_Idx within the same instruction.	Accumulates Cur_Inst_Bytes += Emit_Len (must remain <= 15 B per x86-64 instruction).
+01 (Inst_End)
+	Instruction Boundary & Link	Emits final bytes (ModR/M or baked constant) + reads L_tail raw bytes, dispatches a complete instruction packet to a decoder lane, and steps Next_Idx to the next instruction in an n-gram.	Resets Cur_Inst_Bytes = 0; guarantees every lane receives a syntactically complete instruction.
+10 (NGram_Op)
+	Compressed N-Gram Step	Emits a complete pre-composed instruction step + links Next_Idx to the subsequent instruction node in the basic block.	Allows multi-instruction chains to span > 15 B total while honoring <= 15 B per individual instruction.
+11 (Block_End)
+	Chain / Basic-Block Terminator	Emits final instruction bytes + reads L_tail raw bytes, attaches total L_comp delta, dispatches packet, and returns to OPCODE_START.	Terminates trie traversal cleanly at the basic-block / loop boundary.
 
 
-XLAT_Depth[1:0] Control Truth Table
+Monotonic Pointer Ordering (Zero-Hang Guarantee)
 
-Every descriptor carries a 2-bit XLAT_Depth counter governing active lookup stages and raw stream tail parsing:
+• Load-Time DAG Verification: Every Next_Idx pointer in Tier-1A SRAM and Tier-1B eDRAM must satisfy Next_Idx > Curr_Idx (within valid tier bounds).
+• Mathematical Termination: Strictly increasing indices make pointer cycles (Node A → Node B → Node A) impossible by construction—eliminating infinite hardware loops while allowing valid whole-loop chains to unfold across 8–16+ instructions without artificial 15-byte chain truncation.
+• Per-Instruction #GP Compliance: If a malformed intra-instruction chain (Node_Type == 00) accumulates Cur_Inst_Bytes + L_tail > 15, L1X raises a standard architectural #GP(0) fault.
 
-XLAT_Depth	Active Lookup Stages	Expanded Output Emitted by L1X	Length-Decoder Rule for Raw Stream Tail (L_tail)
-00 (0)
-	None (Valid == 0 Bypass)	0 B (passes raw x86-64 bytes through)	Full x86-64 instruction length scan (L_x86).
-01 (1)
-	Stage 1 only	Prefix chain (REX / VEX / EVEX / 66/F2/F3)	Stripped-prefix opcode scan (opcode guaranteed at byte 0 of tail).
-10 (2)
-	Stage 1 + Stage 2	Prefix + Opcode (0F/0F38/0F3A + op)	Reads ModR/M (+ SIB if rm==100) for disp + descriptor Fixed_Imm.
-11 (3)
-	Stage 1 + Stage 2 + Stage 3	Prefix + Opcode + ModR/M (+ SIB)	Zero x86 parsing—adds deterministic Disp_Len + Imm_Len constant.
+Uniform 32-Bit Node Descriptor Format
+
+[31]    Valid (1b)          : 0 = No-fail raw x86-64 bypass; 1 = Active trie node
+[30:29] Node_Type (2b)      : 00=Intra_Frag, 01=Inst_End, 10=NGram_Op, 11=Block_End
+[28:27] Emit_Len (2b)       : Literal bytes emitted by this node (1..4 B; 0 if pool-indirect)
+[26:23] Tail_Mode (4b)      : 0=None, 1..8=Fixed raw tail bytes, 9=ModR/M+SIB scan, 10=Opcode scan
+[22:8]  Next_Idx (15b)      : Monotonic pointer to next trie node (0..32,767)
+[7:0]   Literal / Pool (8b) : Inline 1B literal or compact offset into Tier-1A/1B literal pool
+(Nodes emitting 2–4 literal bytes pair [7:0] with [22:8] when Node_Type == 11 and no Next_Idx is required, eliminating pool indirection for terminal constants and ModR/M+SIB pairs).
+
+4. Compositional N-Grams, Whole Loops & Blind Constant Folding
 
 
-4. Basic-Block N-Grams & Whole-Loop Emission
+Compositional (Compressed) N-Grams
 
-Because the static/background repacker constructs the binary's Control-Flow Graph (CFG) and recalculates all relative branch offsets (rel8/rel32), no external or internal jump can target the interior of a fused n-gram:
-• Basic-Block Sealing: N-grams (Is_NGram == 1) fuse 2 to 6 sequential instructions strictly within a single basic block, terminating at or before any branch, call, return, or indirect jump target.
-• Single-Token Whole Loops: Tight branch-free inner loops pack into one 1-byte or 2-byte n-gram token followed by raw immediate/displacement bytes and the backward rel8 offset. On each loop iteration, L1X expands the entire loop body across parallel decoder lanes in a single lookup cycle while BTB branch-back jumps directly to the loop token's OPCODE_START.
+• Pointer-Chained N-Grams: N-grams do not duplicate raw x86-64 byte dumps. Instead, an n-gram entry is a chain of Node_Type = 01/10/11 pointers traversing shared Prefix → Opcode → ModR/M+SIB sub-trees.
+• Suffix Convergence: Hundreds of distinct loop n-grams converge onto the same shared loop-epilogue sub-tree (e.g., add rbx, imm8; cmp rbx, r8; jb rel8), multiplying the effective capacity of the 16 KB SRAM and 256 KB eDRAM by 2.5x–3x.
+• Single-Token Whole Loops: Because the static/background repacker constructs the binary's Control-Flow Graph (CFG) and recalculates all rel8/rel32 branch offsets, no jump ever targets the interior of a basic block. Tight branch-free inner loops pack into a single 1B or 2B token followed by raw imm/rel8 tails.
 
-5. Repacker SMC Bracketing via #UD Control Triggers
+Blind Constant & Immediate Folding
+
+• L1X performs zero semantic zero-extension (ZX) or sign-extension (SX) ALU operations—it reconstructs raw x86-64 immediate/displacement bytes blindly so the downstream decoder applies native architectural ZX/SX rules.
+• Coupled Hot Constants: Frequent small literals (add rsp, 0x28, mov rax, [rcx+0x10], add rbx, 0x20) are baked directly into terminal Node_Type = 01/11 leaves (Tail_Mode = 0).
+• Shared disp32 / imm32 / imm64 Leaves: Repeated 4B or 8B constants reside once as terminal leaf nodes (Node_Type = 11, Emit_Len = 4 or 8 B via pool) referenced by multiple instruction chains via Next_Idx.
+
+5. LFU-Paged 256 KB 2T eDRAM & Dictionary-Aware L3 Cache
+
+
+Fine-Grained LFU Paging (256 B / 512 B Pages)
+
+To handle multi-megabyte code footprints without static dictionary limits or multi-kilobyte miss stalls, Tier 1B (256 KB 2T Gain-Cell eDRAM) is partitioned into 512 pages × 512 B (or 1,024 pages × 256 B):
+• Token Addressing: Within the 15-bit token index (32,768 slots), the upper 9 bits (0..511) select the eDRAM page ID and the lower 6 bits (0..63) select the slot offset within that 512 B page (or 10b page + 5b offset for 256 B pages).
+• Zero-Cycle Tag & 3-Bit LFU Directory (1.125 KB Flip-Flops): Tracks Page_Tag, Page_Valid, and a 3-bit saturating LFU counter (0..7) per page (with periodic global right-shift aging LFU >> 1 to adapt across workload phases).
+• Fast 4–8 Cache-Line Miss Fill: Because there is no uncompressed inline fallback stream, an eDRAM page miss (Page_Valid == 0) triggers a hardware DMA burst from the L3 QoS Dictionary Pool—transferring just 4 cache lines (256 B) or 8 cache lines (512 B) in ~5–12 cycles, evicting the lowest-LFU victim page and naturally refreshing the 2T eDRAM cells on write.
+• Background Retention Refresh: Unused cycles and branch flushes drive a low-overhead sequential row-refresh counter across the 2T eDRAM array.
+
+Spill-Proof L3 Cache Integration
+
+• Zero L3 Overhead for Tier 0: The 64/128-entry Vendor Baseline resides permanently in core silicon ROM/gates.
+• Way-Partitioned L3 Dictionary Pool: L3 reserves a QoS-protected slice (256 KB–512 KB) immune to normal data/instruction LRU eviction.
+• Direct DICT_LINE Routing: Dictionary pages carry a DICT_LINE memory attribute that loads directly from L3 into L1X SRAM/eDRAM—bypassing L1D/L2 caches to prevent cache pollution.
+
+6. Repacker SMC Bracketing via #UD Control Triggers
 
 To support runtime self-modifying code (SMC), debugger breakpoints (0xCC), and hot-patch prologues without hardware snoop complexity, the repacker brackets mutable regions using architecturally guaranteed #UD opcodes in 64-bit long mode (CS.L == 1):
 
 Byte at OPCODE_START	Legacy Meaning (#UD in x64)	L1X Command	Hardware Action
 0x06
-	PUSH ES (#UD)	L1X_OFF (Disarm)	Swallows 0x06 (emits 0 B); switches to 1:1 raw x86-64 passthrough for exact-footprint patch zones.
+	PUSH ES (#UD)	L1X_OFF (Disarm)	Swallows 0x06 (0 B emitted); switches to 1:1 raw x86-64 passthrough for exact-footprint patch zones.
 0x07
-	POP ES (#UD)	L1X_ON (Re-Arm)	Swallows 0x07 (emits 0 B); immediately resumes OPCODE_START palette lookups on the next byte.
+	POP ES (#UD)	L1X_ON (Re-Arm)	Swallows 0x07 (0 B emitted); immediately resumes OPCODE_START trie lookups on the next byte.
 0x0E
 	PUSH CS (#UD)	L1X_EXT + imm8	Consumes 2 bytes (0x0E + sub-command) for alignment padding (L1X_NOP_PAD) and future extensions.
 
-• Collision Immunity: Because 0x06, 0x07, and 0x0E are permanently undefined in 64-bit mode and L1X only checks them at verified OPCODE_START boundaries (never inside disp32 or imm32 payloads), raw constants containing 0x07 inside L1X_OFF regions never falsely re-arm L1X.
+• Collision Immunity: Because 0x06, 0x07, and 0x0E are permanently undefined in 64-bit mode and L1X checks them only at verified OPCODE_START boundaries (never inside disp32 or imm32 payloads), raw constants containing 0x07 inside L1X_OFF blocks never falsely re-arm L1X.
 • Unexpected Page Writes: If an OS page-permission change (RO → RW) modifies a packed page outside a 0x06 ... 0x07 bracket, the OS service invalidates the packed cache mapping and reverts to the clean native page.
 
-6. Blind Core Decoder & Native BTB Interface (L_comp)
+7. Blind Core Decoder & Native BTB Interface (L_comp)
 
-L1X communicates with the downstream x86-64 core decoder over a narrow, stateless per-lane packet bus:
+L1X delivers pre-sliced, expanded x86-64 instructions across parallel decoder lanes over a narrow, stateless sideband bus:
 Показать код
 Скачать диаграмму в формате SVG
 
-Key Synchronization Invariants
+Synchronization & BTB Invariants
 
-1. Compressed RIP Tracking (L_comp): Every instruction packet carries L_comp—its byte span in the compressed L1C stream. The core decoder steps architectural RIP by L_comp rather than Body_Len, keeping BTB branch-end addresses and exception RIPs exact.
-2. Invisible Control Markers & N-Grams:
-	• Swallowed 0x06 / 0x07 / 0x0E <cmd> bytes emit 0 μops and simply add +1 or +2 to the L_comp delta of the adjacent instruction.
-	• For a K-instruction n-gram, instructions \(1 \dots K-1\) are emitted to decoder lanes with L_comp = 0, and instruction K (the block/branch terminator) carries L_comp = Total_Compressed_NGram_Bytes.
-3. Zero-Penalty Branch Recovery: Every valid Target_RIP lands on an OPCODE_START. On any Decoder_Flush or Branch_Redirect, L1X drops buffered tail bytes, clears FORCED_BYPASS, and begins cleanly at OPCODE_START on the very first byte of Target_RIP.
+1. Compressed RIP Accounting (L_comp): Every instruction packet carries L_comp—its byte span in the compressed L1C stream. The core decoder steps architectural RIP by L_comp rather than Body_Len, keeping BTB branch-end addresses, Op Cache tags, and exception RIPs exact.
+2. Invisible Control Markers & Multi-Instruction N-Grams:
+	• Swallowed 0x06 / 0x07 / 0x0E <cmd> markers emit 0 μops and fold their +1 or +2 byte span into the L_comp of the adjacent instruction.
+	• For a K-instruction n-gram chain, instructions \(1 \dots K-1\) are dispatched to decoder lanes with L_comp = 0, and instruction K (the basic-block/branch terminator) carries L_comp = Total_Compressed_Chain_Bytes.
+3. Zero-Penalty Branch Recovery: Every valid Target_RIP lands on an OPCODE_START. On any Decoder_Flush or Branch_Redirect, L1X drops buffered tail bytes, clears FORCED_BYPASS, and resets cleanly to OPCODE_START on the first byte of Target_RIP.
 
-7. Dictionary-Aware L3 Cache & Spill Prevention
+8. End-to-End Execution Summary
 
-To prevent streaming data or cold code from evicting active Tier-1 process dictionaries (8 KB / 16 KB) during multitasking:
-• Zero L3 Footprint for Tier 0: The 64/128-entry Vendor Baseline resides permanently in core silicon ROM/gates and never consumes L3 space.
-• Way-Partitioned L3 Dictionary Pool: L3 reserves a dedicated QoS slice (256 KB–512 KB, holding 16–32 active Tier-1 dictionaries at 16 KB each) immune to normal data/instruction LRU eviction.
-• Direct DICT_LINE Bypass & Async Prefetch: Dictionary lines carry a DICT_LINE memory attribute that loads directly from L3 into the target core's L1X SRAM on thread scheduling—bypassing L1D/L2 to avoid cache pollution. If a thread executes before its Tier-1 burst completes, Tier-0 runs at 0 cycles while unpopulated Tier-1 slots (Valid == 0) execute safely via no-fail bypass.
-With the L1X v2.0 Architectural Specification complete, we can next:
-Build a Python reference simulator implementing the L1X v2.0 depacker FSM, XLAT_Depth 0..3, 0x06/0x07 SMC bracketing, and L_comp packet emission on real x86-64 machine codeDraft the canonical 64-entry Tier-0 Vendor Baseline Table (0x00–0x3F) with exact x86-64 hex patterns, XLAT_Depth tags, and control slotsModel the pJ/instruction energy and L1I/L2 miss-rate reduction comparing a standard x86-64 frontend against L1X v2.0
+
+Phase	Mechanism	Architectural Outcome
+Boot / Unpacked Code
+	Tier-0 Vendor Baseline (64/128 ROM) + Mode C / Valid == 0 Bypass	Instant 0-cycle execution; compilers (-march=x86-l1x) emit compact trie tokens directly.
+Hot Execution
+	Tier-1A 16 KB SRAM + Tier-1B 256 KB LFU 2T eDRAM (256/512 B pages)	Compositional n-grams & constant leaves shrink code 50–70%, feeding whole loops per cycle.
+Mutable / SMC Regions
+	Repacker 0x06 ... 0x07 #UD Brackets + L_comp Folding	Exact 1:1 patch footprints with zero snoop hardware and native BTB alignment.
+Thermal & TDP Wall
+	Reduced L3/L2/L1C wire traffic + gated legacy CISC pre-decoder	Converts wasted prefix-transfer energy into higher sustained IPC within the same TDP budget.
+
+With the L1X v3.0 Architectural Specification complete, we can next:
+• Build a Python reference simulator implementing the monotonic DAG trie builder, Node_Type 00..11 depacker, LFU 256 B / 512 B eDRAM page cache, #UD SMC bracketing, and L_comp packet emission on real x86-64 machine code
+• Draft the canonical 64-entry Tier-0 Vendor Baseline Table (0x00–0x3F) with exact x86-64 hex patterns, Node_Type tags, and #UD control slots
+• Model the full system IPC, energy-per-instruction (pJ/inst), and L2/L3 miss-rate improvements under a fixed 65W / 120W TDP budget
