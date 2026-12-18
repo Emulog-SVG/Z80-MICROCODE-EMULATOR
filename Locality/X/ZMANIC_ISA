@@ -40,7 +40,6 @@ ZMANIC Corpus Layout Summary Addendum — LFU-Cached BASER Register Allocation (
    - IY' (33851): hiscore (IY'-28..-23), score (IY'-18..-13), music_note_idx (IY'+32), pause_mute_flags (IY'+33).
    - BASEV (up to 32 entries v0..v31): General-purpose vector table populated strictly by total reference frequency across all instructions (vrLD A,(v), vrLD (v),A, LD HL,v, LD v,HL, LXRM/XLRM (IO:v), LDXRM/XLDRM (IO:v), LBRM/LDRM (v), ADDRM–XORRM (v), *PRR (v), BPRI (v), BOR (v), BOC v>, CP (v),n, and 16-bit (v) operands) whenever a variable, pointer, constant, or I/O port meets break-even savings over inline addressing (e.g., v0 = 24433 kong_attr_addr, v1 = 23558 room_switch1_addr, v2 = 23570 room_switch2_addr, plus high-frequency constants/ports/BOC descriptors such as 33836 score_100s, 49150 port_bffe, 61438 port_effe, 63486 port_f7fe, and 31 port_kempston).
 
-
 warning - translation is always outdated due to evolution of ISA
 
 2935	3461		0,848020803		
