@@ -12,7 +12,7 @@ TERRAMEX Corpus MEM0–MEM7 Descriptor Allocation Map:
  - MEM4: (Once): LEFT_addr_mode=(RR+d), RIGHT_addr_mode=(RR+d), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_32 (DWORD one-shot 4-byte entity/checkpoint/score struct fetch).
  - MEM5: (Once): LEFT_addr_mode=(RR+d), RIGHT_addr_mode=(RR+d), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_16 (WORD one-shot 2-byte struct pointer fetch).
  - MEM6: (Once): LEFT_addr_mode=(RRn+=RRn+1), RIGHT_addr_mode=(RRn+=RRn+1), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_8 (one-shot dual pair-indexed +256 Y-stride 8-row screen-to-screen/buffer blit with index pair = 256: LD (BC+=DE),(HL+=IX)).
- - MEM7: (Once, Vector=1, DSL|/DSR|/vrDSS| stationary emulator): LEFT_addr_mode=(RR), RIGHT_addr_mode=(RR), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_8 (one-shot stationary peek/store holding both LEFT and RIGHT pointers fixed—e.g., MEM7: LD A,(HL), MEM7: LD (DE),A, MEM7: LD (DE),(HL)—and BASEV vectoriser: converts (HL) or (nn) into a 1-byte v-indexed dereference at ((BASEO + BASEV) << 8) + (v * 2)).
+ - MEM7: (Once, DSL|/DSR|/vrDSS| stationary emulator): LEFT_addr_mode=(RR), RIGHT_addr_mode=(RR), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_8 (one-shot stationary peek/store holding both LEFT and RIGHT pointers fixed without pointer drift—e.g., MEM7: LD A,(HL), MEM7: LD (DE),A, MEM7: LD (DE),(HL)).
 
 Shadow Index Anchors (IX' & IY' in EXX1):
  - Shadow IX' = 23396 (0x5B64): Spans 23268..23523 (-128..+127) to cover all remaining lower-RAM entity, score, inventory, interaction, and HUD strip variables with 2-byte IX'+d / L(IX'+d) instructions:
