@@ -4,6 +4,16 @@ Identified content: Z80 game engine disassembly for ZX Spectrum 48K/128K (Terram
 
 TERRAMEX Corpus Anchor Registers, Vector Tables & Memory Layout Summary (Rebuilt for Full 32-Byte EXX2/EXX3 LFU):
 
+TERRAMEX Corpus MEM0–MEM7 Descriptor Allocation Map:
+ - MEM0: (cold-start default): LEFT_addr_mode=(RR+), RIGHT_addr_mode=(RR+), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Modal, Width=bits_8 (linear streams, REPBC| block copies/fills at 2T/byte, and post-increment exit restoration across any (MEM) operand).
+ - MEM1: (Once): LEFT_addr_mode=(RR+d), RIGHT_addr_mode=(RR+d), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_8 (one-shot 8-bit struct/entity field access: LD A,(HL+d), INC (HL+d), CP (HL+d) when HL is free).
+ - MEM2: (Modal): LEFT_addr_mode=(RR), RIGHT_addr_mode=(RR), Type=INTEGER, Signedness=UNSIGNED, Reverse=1, Modality=Modal, Width=bits_32 (stationary 32-bit MSB-first high-score comparison at 48464..48486 without pointer drift).
+ - MEM3: (Once): LEFT_addr_mode=(RRn+=RRn+1), RIGHT_addr_mode=(RR+), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_8 (one-shot pair-indexed +DE screen/map column stride on LEFT base pointer, e.g., HL+=IX or DE+=HL, paired with linear RIGHT stream).
+ - MEM4: (Once): LEFT_addr_mode=(RR+d), RIGHT_addr_mode=(RR+d), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_32 (DWORD one-shot 4-byte entity/checkpoint/score struct fetch).
+ - MEM5: (Once): LEFT_addr_mode=(RR+d), RIGHT_addr_mode=(RR+d), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_16 (WORD one-shot 2-byte struct pointer fetch).
+ - MEM6: (Once): LEFT_addr_mode=(RRn+=RRn+1), RIGHT_addr_mode=(RRn+=RRn+1), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_8 (one-shot dual pair-indexed +256 Y-stride 8-row screen-to-screen/buffer blit with index pair = 256: LD (BC+=DE),(HL+=IX)).
+ - MEM7: (Once, Vector=1): LEFT_addr_mode=(RR), RIGHT_addr_mode=(RR), Type=INTEGER, Signedness=UNSIGNED, Reverse=0, Modality=Once, Width=bits_8 (one-shot stationary peek and BASEV vectoriser: converts (HL) or (nn) into a 1-byte v-indexed dereference at ((BASEO + BASEV) << 8) + (v * 2) without modifying HL, e.g., MEM7: CP (v0)).
+
 Shadow Index Anchors (IX' & IY' in EXX1):
  - Shadow IX' = 23396 (0x5B64): Spans 23268..23523 (-128..+127) to cover all remaining lower-RAM entity, score, inventory, interaction, and HUD strip variables with 2-byte IX'+d / L(IX'+d) instructions:
    • 23268..23299 ent_erase_buf = IX'-128..-97 ; • 23304..23319 ent1..ent4_xy/frame/flags = IX'-92..-77
