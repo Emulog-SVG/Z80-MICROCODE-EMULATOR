@@ -4,28 +4,28 @@ Identified content: Z80 game engine disassembly for ZX Spectrum 48K/128K (Terram
 
 TERRAMEX Corpus Anchor Registers, Vector Tables & Memory Layout Summary (Rebuilt for Full 32-Byte EXX2/EXX3 LFU):
 
-Shadow Index Anchors (IX' & IY' in EXX1 — Memory-Only Variables):
- - Shadow IX' = 23396 (0x5B64): Spans 23268..23523 (-128..+127) for all remaining lower-RAM variables (never in EXX2/EXX3):
+TERRAMEX Corpus Anchor Registers, Vector Tables & Memory Layout Summary (Strict Single-Source Residency, B..A Octet-Aligned):
+
+Shadow Index Anchors (IX' & IY' in EXX1 — Memory-Only Variables, Never in EXX2/EXX3):
+ - Shadow IX' = 23396 (0x5B64): Spans 23268..23523 (-128..+127) for all remaining lower-RAM variables:
    • 23268..23299 ent_erase_buf = IX'-128..-97 ; • 23304..23319 ent1..ent4_xy/frame/flags = IX'-92..-77
    • 23332..23395 ent_work_buf = IX'-64..-1 ; • 23408 room41_exit_idx = IX'+12 ; • 23416..23419 high_score_32 = IX'+20..+23
    • 23420..23446 inv_slots[27] = IX'+24..+50 ; • 23449..23450 room_item_xy = IX'+53..+54 ; • 23451 room_item_id = IX'+55
    • 23457 puzzle_state = IX'+61 ; • 23458..23459 interact_scr_ptr = IX'+62..+63 ; • 23460..23461 interact_tile_ptr = IX'+64..+65
    • 23510..23523 hud_strip_ptrs[0..6] = IX'+114..+127
- - Shadow IY' = 23586 (0x5C22): Spans 23458..23713 (-128..+127) for all remaining upper-RAM variables (never in EXX2/EXX3):
+ - Shadow IY' = 23586 (0x5C22): Spans 23458..23713 (-128..+127) for all remaining upper-RAM variables:
    • 23458..23461 interact_scr/tile_ptr = IY'-128..-125 ; • 23510..23527 hud_strip_ptrs[0..8] = IY'-76..-59
    • 23546 event_lock = IY'-40 ; • 23547..23549 timer_hrs/mins/secs = IY'-39..-37 ; • 23550 quest_complete_flag = IY'-36
-   • 23551 game_over_flag = IY'-35 ; • 23552 bridge_built_flag = IY'-34 ; • 23556 airborne_flag = IY'-30
-   • 23560 saved_input = IY'-26 ; • 23565 special_anim_dir = IY'-21 ; • 23566..23575 room_items[2] = IY'-20..-11
-   • 23576..23579 score_32 = IY'-10..-7 ; • 23580..23584 score_bcd_scratch = IY'-6..-2
-   • 23592..23593 slope_tile/timer = IY'+6..+7 ; • 23594 respawn_flag = IY'+8 ; • 23595..23603 chkpt_state..target_xy = IY'+9..+17
-   • 23604..23605 vel_xy = IY'+18..+19 ; • 23613..23617 quest_step..npc_state = IY'+27..+31
-   • 23618..23621 npc_toggle..boulder_state = IY'+32..+35 ; • 23622..23625 blank_tile_buf = IY'+36..+39
+   • 23551 game_over_flag = IY'-35 ; • 23552 bridge_built_flag = IY'-34 ; • 23560 saved_input = IY'-26
+   • 23565 special_anim_dir = IY'-21 ; • 23566..23575 room_items[2] = IY'-20..-11 ; • 23576..23579 score_32 = IY'-10..-7
+   • 23580..23584 score_bcd_scratch = IY'-6..-2 ; • 23592..23593 slope_tile/timer = IY'+6..+7 ; • 23594 respawn_flag = IY'+8
+   • 23595..23603 chkpt_state..target_xy = IY'+9..+17 ; • 23604..23605 vel_xy = IY'+18..+19 ; • 23612 quest_target_item = IY'+26
+   • 23613..23616 quest_step..npc_dir = IY'+27..+30 ; • 23618..23621 npc_toggle..boulder_state = IY'+32..+35
+   • 23622..23625 blank_tile_buf = IY'+36..+39
 
-Rebuilt LFU-Cached BASER Register Allocation (Full 32 Bytes — Strict LFU Residency, Never Accessed via (MEM)):
- - Hardware LFU Residency Rule: Although each 32-pair GPR slot (0x00..0x3F) is backed by DRAM at ((BASEO + BASER) << 8), live LFU-cached registers in EXX2/EXX3 do NOT auto-sync with BASER DRAM while hot; software can never assume an LFU-allocated variable is cold and safe to access via (MEM), and must access it exclusively via EXX2/EXX3 register instructions (LXRM/XLRM, LDXRM/XLDRM, LXRR) unless explicitly scatter-flushed via CP/EXT n> L*RO ro.
-
-Rebuilt LFU-Cached BASER Register Allocation (Full 32 Bytes — Register-Only, Zero Memory Sync):
- - EXX2 (16 bytes — 8x 8-bit in W2..L2 via 2B LXRM/XLRM + 4x 16-bit pairs in IX2..PC2 via 2B LDXRM/XLDRM):
+Rebuilt LFU-Cached BASER Register Allocation (Full 32 Bytes — All 16 Byte Vars in B..A Octets):
+ - Hardware LFU Residency Rule: Live LFU-cached registers in EXX2/EXX3 do NOT auto-sync with BASER DRAM while hot; software must never access an LFU-allocated variable via (MEM) and must access it exclusively via EXX2/EXX3 register instructions (LXRM/XLRM, LDXRM/XLDRM, LXRR) unless explicitly scatter-flushed via CP/EXT n> L*RO ro.
+ - EXX2 (16 bytes — 8x 8-bit in W2..L2 [B2..A2 octet, 2B LXRM/XLRM] + 4x 16-bit pairs in IX2..PC2 [2B LDXRM/XLDRM]):
    • WA2: W2 = player_state (22 refs), A2 = room_idx (27 refs)
    • BC2: B2 = held_item (17 refs), C2 = state_step (15 refs)
    • DE2: D2 = frame_tick (15 refs), E2 = night_mode_flag (12 refs)
@@ -34,16 +34,15 @@ Rebuilt LFU-Cached BASER Register Allocation (Full 32 Bytes — Register-Only, Z
    • IY2: IY2 = target_room_xy (16-bit pair: low=target_room_x, high=target_y; 11 combined refs)
    • SP2: SP2 = saved_player_xy (16-bit pair: low=saved_player_x, high=saved_player_y; 9 combined refs)
    • PC2: PC2 = saved_xy (16-bit pair; 5x 16-bit refs)
- - EXX3 (16 bytes — 8x 8-bit in W3..L3 via 2B LXRM/XLRM + 4x 16-bit pairs in IX3..PC3 via 2B LDXRM/XLDRM):
+ - EXX3 (16 bytes — 8x 8-bit in W3..L3 [B3..A3 octet, 2B LXRM/XLRM] + 4x 16-bit pairs in IX3..PC3 [2B LDXRM/XLDRM]):
    • WA3: W3 = fall_timer (7 refs), A3 = fall_dist (6 refs)
    • BC3: B3 = can_fire_flag (6 refs), C3 = inv_cursor (6 refs)
    • DE3: D3 = dig_counter (6 refs), E3 = special_anim_cnt (6 refs)
-   • HL3: H3 = lives (5 refs), L3 = quest_target_item (5 refs)
+   • HL3: H3 = lives (5 refs), L3 = npc_state (10 refs)
    • IX3: IX3 = inv_scroll_state (16-bit pair: low=inv_scroll_dir, high=inv_scroll_cnt; 10 combined refs)
    • IY3: IY3 = saved_room_airborne (16-bit pair: low=saved_player_room, high=airborne_flag; 13 combined refs)
    • SP3: SP3 = tile_gfx_ptr (16-bit pair; 5x 16-bit refs)
-   • PC3: PC3 = room41_exit_pair / scratch_16 (16-bit pair)
-
+   • PC3: PC3 = scratch_16 (16-bit pair)
 
 warning - translation is always outdated due to evolution of ISA
 
