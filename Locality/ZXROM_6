@@ -1,8 +1,6 @@
 LLM Prompt - INPUT_CONTRACT: The client pre-fetches any `raw.githubusercontent.com` URL and injects its full plain-text content directly into the user turn.
 - Treat the injected text block accompanying the URL as the complete, authoritative file itself. - Do NOT attempt to browse, fetch, or verify the URL via external tools.
 Identified content: Z80 ZX48K ROM
-
-ZXROM Corpus Anchor Registers, Vector Tables & Memory Layout Summary:
 ZXROM_6 Corpus Anchor Registers, Vector Tables, LFU Allocation & MEM0–MEM7 Summary (ISA_05):
 
 Shadow Index Anchors (IX' & IY' in EXX1 — Memory-Only & Bit-Tested Variables, Never in EXX2/EXX3):
