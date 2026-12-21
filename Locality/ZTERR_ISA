@@ -46,7 +46,6 @@ Rebuilt LFU-Cached BASER Register Allocation (Full 32 Bytes — All 16 Byte Vars
 
 warning - translation is always outdated due to evolution of ISA
 
-1309	1670		0,783832335		
 24415	JP 38033	3	JP $+13615	3	3B relative long jump (MAIN: 0xCF + rel16=+13615; position-independent across 64 KB space)
 24550	OUT (C),A	2	IORQ LD (BC),A	2	Entry point 24550: IORQ (1B, MAIN: 0xD3) + LD (BC),A (1B, MAIN: 0x02): writes A to port (BC) with auto-disarmed stride
 24552	RET	1	RET	1	1B return (64 KB mode)
@@ -954,506 +953,506 @@ warning - translation is always outdated due to evolution of ISA
 39328	POP BC	1	POP ro BC	2	2B masked pop + return (MAIN + mask 0x82? Wait: LOOP 39206 precedes RET at 39331, so keep POP ro BC [2B] + LOOP 39206 [2B] + RET [1B]; 45B total for 39188..39331 vs 144B legacy = -99B saved!) [0.1.1, 0.1.2]
 39329	DJNZ 39206	2	LOOP 39206	2	Biased MAIN: LOOP bd (MAIN + rel8=-24: decrements B 4x without touching flags & branches back to 39206) [0.1.1, 0.1.2]
 39331	RET	1	RET	1	1B return (64 KB mode) [0.1.1, 0.1.2]
-39332	LD HL,0 /c				
-39335	LD DE,63488				
-39338	PUSH HL /*				
-39339	PUSH DE				
-39340	LD A,H				
-39341	OR 88				
-39343	LD H,A				
-39344	LD A,(DE)				
-39345	PUSH AF				
-39346	PUSH HL				
-39347	LD L,A				
-39348	LD H,0				
-39350	LD BC,57088				
-39353	ADD HL,BC				
-39354	LD A,(HL)				
-39355	POP HL				
-39356	LD (HL),A				
-39357	LD A,H				
-39358	AND 3				
-39360	RLCA				
-39361	RLCA				
-39362	RLCA				
-39363	OR 64				
-39365	LD H,A				
-39366	POP AF				
-39367	PUSH HL				
-39368	LD L,A				
-39369	LD H,0				
-39371	ADD HL,HL				
-39372	ADD HL,HL				
-39373	ADD HL,HL				
-39374	LD DE,(23410)				
-39378	ADD HL,DE				
-39379	POP DE				
-39380	LD C,E				
-39381	LD A,D				
-39382	OR 224				
-39384	LD B,A				
-39385	EX AF,AF'				
-39386	LD A,8				
-39388	EX AF,AF' /*				
-39389	LD A,(HL)				
-39390	LD (DE),A				
-39391	LD (BC),A				
-39392	INC D				
-39393	INC B				
-39394	INC HL				
-39395	EX AF,AF'				
-39396	DEC A				
-39397	JR NZ,39388				
-39399	POP DE				
-39400	INC DE				
-39401	POP HL				
-39402	INC HL				
-39403	BIT 1,H				
-39405	JR Z,39338				
-39407	RET				
-39408	PUSH HL /c				
-39409	PUSH IX				
-39411	PUSH DE				
-39412	LD DE,24608				
-39415	ADD IX,DE				
-39417	LD (23458),IX				
-39421	LD DE,4				
-39424	ADD HL,DE				
-39425	LD (23460),HL				
-39428	POP DE				
-39429	POP IX				
-39431	POP HL				
-39432	RET				
-39433	CALL 44834 /c				
-39436	RET C				
-39437	LD A,(23558)				
-39440	CP 2				
-39442	JR Z,39455				
-39444	CP 3				
-39446	RET NZ				
-39447	LD A,(23559)				
-39450	CP 8				
-39452	RET NC				
-39453	JR 39461				
-39455	LD A,(23559) /*				
-39458	CP 8				
-39460	RET C				
-39461	PUSH BC /*				
-39462	PUSH HL				
-39463	PUSH DE				
-39464	CALL 39471				
-39467	POP DE				
-39468	POP HL				
-39469	POP BC				
-39470	RET				
-39471	LD HL,(23458) /c				
-39474	LD A,H				
-39475	OR L				
-39476	RET Z				
-39477	LD DE,(23460)				
-39481	LD B,2				
-39483	PUSH BC /*				
-39484	PUSH HL				
-39485	LD B,4				
-39487	CALL 39522 /*				
-39490	DJNZ 39487				
-39492	POP HL				
-39493	LD BC,32				
-39496	ADD HL,BC				
-39497	POP BC				
-39498	DJNZ 39483				
-39500	RET				
-39501	PUSH HL /c				
-39502	POP DE				
-39503	LD (HL),A				
-39504	JR 39522				
-39506	PUSH HL /c				
-39507	POP DE				
-39508	LD (HL),A				
-39509	PUSH BC				
-39510	LD BC,24576				
-39513	ADD HL,BC				
-39514	POP BC				
-39515	LD C,64				
-39517	CALL 39524				
-39520	DEC L				
-39521	DEC DE				
-39522	LD C,224 /*				
-39524	PUSH HL /*				
-39525	PUSH BC				
-39526	PUSH DE				
-39527	LD A,H				
-39528	AND 3				
-39530	RLCA				
-39531	RLCA				
-39532	RLCA				
-39533	OR C				
-39534	LD H,A				
-39535	PUSH HL				
-39536	LD A,(DE)				
-39537	LD L,A				
-39538	LD H,0				
-39540	ADD HL,HL				
-39541	ADD HL,HL				
-39542	ADD HL,HL				
-39543	LD DE,(23410)				
-39547	ADD HL,DE				
-39548	EX DE,HL				
-39549	POP HL				
-39550	LD B,8				
-39552	LD A,(DE) /*				
-39553	LD (HL),A				
-39554	INC H				
-39555	INC DE				
-39556	DJNZ 39552				
-39558	POP DE				
-39559	INC DE				
-39560	POP BC				
-39561	POP HL				
-39562	INC L				
-39563	RET				
-39564	LD BC,511 /c				
-39567	LD HL,63488				
-39570	CPIR /*				
-39572	RET PO				
-39573	PUSH AF				
-39574	DEC HL				
-39575	LD A,L				
-39576	LD (DE),A				
-39577	INC DE				
-39578	LD A,H				
-39579	LD (DE),A				
-39580	INC DE				
-39581	INC HL				
-39582	POP AF				
-39583	JR 39570				
-39585	LD A,(23553) /c				
-39588	LD (23597),A				
-39591	LD A,(23558)				
-39594	LD (23595),A				
-39597	LD A,(23559)				
-39600	LD (23596),A				
-39603	LD HL,(23300)				
-39606	LD (23598),HL				
-39609	LD HL,(23302)				
-39612	LD (23600),HL				
-39615	LD HL,(23454)				
-39618	LD (23602),HL				
-39621	RET				
-39714	LD IX,23300 /c				
-39718	LD B,5				
-39720	PUSH BC /*				
-39721	LD L,(IX+0)				
-39724	LD H,(IX+1)				
-39727	CALL 40174				
-39730	PUSH IY				
-39732	POP HL				
-39733	LD (IX+66),L				
-39736	LD (IX+67),H				
-39739	LD (IX+64),C				
-39742	LD (IX+65),B				
-39745	INC IX				
-39747	INC IX				
-39749	INC IX				
-39751	INC IX				
-39753	POP BC				
-39754	DJNZ 39720				
-39756	LD IX,23300				
-39760	LD B,5				
-39762	PUSH BC /*				
-39763	LD A,(IX+2)				
-39766	LD L,A				
-39767	LD H,0				
-39769	ADD HL,HL				
-39770	ADD HL,HL				
-39771	ADD HL,HL				
-39772	PUSH HL				
-39773	ADD HL,HL				
-39774	ADD HL,HL				
-39775	ADD HL,HL				
-39776	POP DE				
-39777	ADD HL,DE				
-39778	LD DE,24576				
-39781	ADD HL,DE				
-39782	EX DE,HL				
-39783	LD H,254				
-39785	EXX				
-39786	LD C,(IX+64)				
-39789	LD B,(IX+65)				
-39792	LD L,(IX+66)				
-39795	LD H,(IX+67)				
-39798	PUSH HL				
-39799	POP IY				
-39801	BIT 7,(IX+3)				
-39805	JR NZ,39833				
-39807	LD HL,0				
-39810	LD (40066),HL				
-39813	LD (40071),HL				
-39816	PUSH BC				
-39817	CALL 40042				
-39820	POP BC				
-39821	INC C				
-39822	PUSH BC				
-39823	CALL 40042				
-39826	POP BC				
-39827	INC C				
-39828	CALL 40042				
-39831	JR 39859				
-39833	LD HL,32367 /*				
-39836	LD (40066),HL				
-39839	LD (40071),HL				
-39842	INC C				
-39843	INC C				
-39844	PUSH BC				
-39845	CALL 40042				
-39848	POP BC				
-39849	DEC C				
-39850	PUSH BC				
-39851	CALL 40042				
-39854	POP BC				
-39855	DEC C				
-39856	CALL 40042				
-39859	POP BC /*				
-39860	LD A,B				
-39861	CP 5				
-39863	CALL Z,39433				
-39866	INC IX				
-39868	INC IX				
-39870	INC IX				
-39872	INC IX				
-39874	DJNZ 39762				
-39876	CALL 40419				
-39879	LD IX,23268				
-39883	CALL 39915				
-39886	LD IX,23300				
-39890	CALL 39915				
-39893	LD HL,23364				
-39896	LD DE,23332				
-39899	LD BC,32				
-39902	LDIR				
-39904	LD IX,23300				
-39908	CALL 37565				
-39911	CALL 40252				
-39914	RET				
-39915	LD B,5 /c				
-39917	LD L,(IX+64) /*				
-39920	LD H,(IX+65)				
-39923	LD A,H /*				
-39924	AND 95				
-39926	LD D,A				
-39927	LD E,L				
-39928	PUSH BC				
-39929	LD B,4				
-39931	PUSH BC /*				
-39932	LD BC,2032				
-39935	LDI				
-39937	LDI				
-39939	LDI				
-39941	LD A,(HL)				
-39942	LD (DE),A				
-39943	INC H				
-39944	INC D				
-39945	LD A,H				
-39946	AND B				
-39947	CALL Z,40383				
-39950	LDD				
-39952	LDD				
-39954	LDD				
-39956	LD A,(HL)				
-39957	LD (DE),A				
-39958	INC H				
-39959	INC D				
-39960	LD A,H				
-39961	AND B				
-39962	CALL Z,40383				
-39965	LDI				
-39967	LDI				
-39969	LDI				
-39971	LD A,(HL)				
-39972	LD (DE),A				
-39973	INC H				
-39974	INC D				
-39975	LD A,H				
-39976	AND B				
-39977	CALL Z,40383				
-39980	LDD				
-39982	LDD				
-39984	LDD				
-39986	LD A,(HL)				
-39987	LD (DE),A				
-39988	INC H				
-39989	INC D				
-39990	LD A,H				
-39991	AND B				
-39992	CALL Z,40383				
-39995	LDI				
-39997	LDI				
-39999	LDI				
-40001	LD A,(HL)				
-40002	LD (DE),A				
-40003	INC H				
-40004	INC D				
-40005	LD A,H				
-40006	AND B				
-40007	CALL Z,40383				
-40010	LDD				
-40012	LDD				
-40014	LDD				
-40016	LD A,(HL)				
-40017	LD (DE),A				
-40018	INC H				
-40019	INC D				
-40020	LD A,H				
-40021	AND B				
-40022	CALL Z,40383				
-40025	POP BC				
-40026	DJNZ 39931				
-40028	INC IX				
-40030	INC IX				
-40032	INC IX				
-40034	INC IX				
-40036	POP BC				
-40037	DEC B				
-40038	JP NZ,39917				
-40041	RET				
-40042	EXX /c				
-40043	LD BC,0				
-40046	EXX				
-40047	CALL 40050				
-40050	CALL 40053 /*				
-40053	CALL 40056 /*				
-40056	CALL 40062 /*				
-40059	CALL 40062				
-40062	LD H,255 /*				
-40064	EXX				
-40065	LD A,(DE)				
-40066	NOP				
-40067	NOP				
-40068	INC DE				
-40069	LD B,A				
-40070	LD A,(DE)				
-40071	NOP				
-40072	NOP				
-40073	OR B				
-40074	OR C				
-40075	LD C,B				
-40076	EXX				
-40077	LD L,A				
-40078	LD D,(HL)				
-40079	EXX				
-40080	LD A,B				
-40081	EXX				
-40082	LD L,A				
-40083	LD A,H				
-40084	INC H				
-40085	JP (IY)				
-40091	ADD HL,HL /c				
-40092	SLL D				
-40094	RLA				
-40095	ADD HL,HL				
-40096	SLL D				
-40098	RLA				
-40099	ADD HL,HL				
-40100	SLL D				
-40102	RLA				
-40103	ADD HL,HL				
-40104	SLL D				
-40106	RLA				
-40107	ADD HL,HL				
-40108	SLL D				
-40110	RLA				
-40111	ADD HL,HL				
-40112	SLL D				
-40114	RLA				
-40115	ADD HL,HL				
-40116	SLL D				
-40118	RLA				
-40119	LD E,A				
-40120	LD A,(BC)				
-40121	AND E				
-40122	OR H				
-40123	LD (BC),A				
-40124	INC C				
-40125	LD A,(BC)				
-40126	AND D				
-40127	OR L				
-40128	LD (BC),A				
-40129	DEC C				
-40130	INC B /*				
-40131	LD A,B				
-40132	AND 7				
-40134	RET NZ				
-40135	DEC B				
-40136	LD A,C				
-40137	CPL				
-40138	AND 224				
-40140	JR Z,40151				
-40142	LD A,C				
-40143	ADD A,32				
-40145	LD C,A				
-40146	LD A,B				
-40147	AND 248				
-40149	LD B,A				
-40150	RET				
-40151	LD A,C /*				
-40152	AND 31				
-40154	LD C,A				
-40155	LD A,B				
-40156	AND 248				
-40158	ADD A,8				
-40160	LD B,A				
-40161	BIT 4,A				
-40163	RET Z				
-40164	LD B,224				
-40166	RET				
-40167	LD A,(BC) /c				
-40168	AND D				
-40169	OR L				
-40170	LD (BC),A				
-40171	JP 40130				
-40174	LD A,L /c				
-40175	PUSH AF				
-40176	RRCA				
-40177	RRCA				
-40178	RRCA				
-40179	AND 31				
-40181	LD C,A				
-40182	LD A,H				
-40183	AND 127				
-40185	RLCA				
-40186	RLCA				
-40187	AND 224				
-40189	OR C				
-40190	LD C,A				
-40191	LD A,H				
-40192	AND 7				
-40194	LD B,A				
-40195	LD A,H				
-40196	AND 64				
-40198	RRCA				
-40199	RRCA				
-40200	RRCA				
-40201	OR B				
-40202	OR 224				
-40204	LD B,A				
-40205	POP AF				
-40206	AND 7				
-40208	LD IY,40167				
-40212	RET Z				
-40213	ADD A,A				
-40214	ADD A,A				
-40215	LD E,A				
-40216	LD D,0				
-40218	LD IY,40087				
-40222	ADD IY,DE				
-40224	RET				
-40225	LD (IX+2),$FF /c				
-40229	LD L,(IX+0)				
-40232	LD H,(IX+1)				
-40235	CALL 40174				
-40238	PUSH BC				
-40239	POP HL				
-40240	PUSH HL				
+39332	LD HL,0 /c	3	LBRO DE,HL,63488,0	6	2B (LBRO + mask 0x0C) + 4B DB (0xF8, 0x00, 0x00, 0x00): loads DE=63488 (room_map) & HL=0 (tile_idx)
+39335	LD DE,63488	3			Collapsed into LBRO DE,HL,63488,0
+39338	PUSH HL /*	1	PUSH ro DE,HL	2	2B masked push (MAIN + mask 0x0C): saves DE (room_map) and HL (tile_idx)
+39339	PUSH DE	1			Collapsed into PUSH ro DE,HL
+39340	LD A,H	1	BPRI OR H,88	3	3B self-terminating 3:5 OR (MAIN + 3:5 + 88): computes attr high byte 0x58 | H in-place without touching A
+39341	OR 88	2			Collapsed into BPRI OR H,88
+39343	LD H,A	1			Collapsed into BPRI OR H,88
+39344	LD A,(DE)	1	ZXL DE,(DE)	2	2B L3:R5 zero-extend low (MAIN + 3:5, auto-disarms stride): reads tile ID from (DE) & zero-extends into DE=0x00:(DE), keeping attr pointer HL intact! (-2B vs PUSH HL + POP DE)
+39345	PUSH AF	1			Eliminated!
+39346	PUSH HL	1			Eliminated!
+39347	LD L,A	1			Collapsed into ZXL DE,(DE)
+39348	LD H,0	2			Collapsed into ZXL DE,(DE)
+39350	LD BC,57088	3	MEM1: LD (HL),(DE+57088)	4	MEM1: (1B, Once LEFT=(RR), RIGHT=(RR+dd), bits_8) + LD (HL),(DE) (1B) + 2B disp16 (57088): copies tile_attr_table[DE] directly to Spectrum attr RAM (HL) without touching A or stepping HL/DE! (-5B net across 39344..39356!)
+39353	ADD HL,BC	1			Collapsed into MEM1: LD (HL),(DE+57088)
+39354	LD A,(HL)	1			Collapsed into MEM1: LD (HL),(DE+57088)
+39355	POP HL	1			Eliminated! HL was never overwritten
+39356	LD (HL),A	1			Collapsed into MEM1: LD (HL),(DE+57088)
+39357	LD A,H	1			MEM7: (1B, MAIN: Once stationary emulator) + LD (HL),A (1B, MAIN): writes attribute byte to Spectrum attr RAM (HL) without stepping HL
+39358	AND 3	2	BPRI AND H,3	3	3B self-terminating 3:5 immediate AND (MAIN + 3:5 + 3): masks H = H & 3 in-place without touching A (-1B vs 4B legacy LD A,H + AND 3 + LD H,A)
+39360	RLCA	1	R3| RLC> H	3	R3| (1B, MAIN) + RLC> (1B, MAIN) + H (or BPRI OR H,64): shifts H left 3x & sets 0x40 screen page (note: RLC> is unary ALUOP>, so R3| RLC> LBRR H,H [4B] + BPRI OR H,64 [3B] = 7B vs 5B legacy; keep R3| RLCA> OR 64> [4B] + LD H,A [1B] = 5B!)
+39361	RLCA	1			Collapsed into R3| RLCA> OR 64> + LD H,A
+39362	RLCA	1			Collapsed into R3| RLCA> OR 64> + LD H,A
+39363	OR 64	2			Collapsed into R3| RLCA> OR 64> + LD H,A
+39365	LD H,A	1			Collapsed into R3| RLCA> OR 64> + LD H,A
+39366	POP AF	1	EX DE,HL	2	2B V1_TYPE pair swap (CP/EXT H> RST v1): swaps screen address HL <-> saved 16-bit tile ID DE (so DE = screen address, HL = 0x00:tile_id!)
+39367	PUSH HL	1			Eliminated! Screen address is now held safely in DE across 39368..39378!
+39368	LD L,A	1	R3| OPRR1 ADD HL,HL	3	R3| (1B, MAIN) + OPRR1 ADD HL,HL (2B, MAIN + 4:4): doubles 16-bit tile ID HL 3x (*8) in one repeat op (-5B vs 8B legacy POP AF + PUSH HL + LD L,A + LD H,0 + 3x ADD HL,HL!)
+39369	LD H,0	2			Collapsed into R3| OPRR1 ADD HL,HL
+39371	ADD HL,HL	1			Collapsed into R3| OPRR1 ADD HL,HL
+39372	ADD HL,HL	1			Collapsed into R3| OPRR1 ADD HL,HL
+39373	ADD HL,HL	1			Collapsed into R3| OPRR1 ADD HL,HL
+39374	LD DE,(23410)	4	ADD> LDXRM HL,SP3	3	ADD> (1B, CP/EXT B> OP_TYPE) + LDXRM HL,SP3 (2B, 3:5 bank-3 pair transfer; SP3 = tile_gfx_ptr in rebuilt EXX3): adds 16-bit tile_gfx_ptr directly into HL without touching DE (-3B vs 6B legacy LD DE,(23410) + ADD HL,DE + POP DE!)
+39378	ADD HL,DE	1			Collapsed into ADD> LDXRM HL,SP3
+39379	POP DE	1			Eliminated! DE already holds screen address from EX DE,HL at 39366
+39380	LD C,E	1	LD C,E	1	2B universal 4:4 register transfer (MAIN + 4:4; or 1B LD C,E): sets offscreen buffer low byte C = E
+39381	LD A,D	1	OR 224> LD A,D	3	OR 224> (2B, MAIN + 224) + LD A,D (1B, MAIN): computes offscreen buffer high byte 0xE0 | D into A (LR=A; -1B vs 4B legacy)
+39382	OR 224	2			Collapsed into OR 224> LD A,D
+39384	LD B,A	1	LD B,A	1	1B register store (MAIN): sets offscreen buffer high byte B = 0xE0..0xE8 (BC = offscreen buffer ptr)
+39385	EX AF,AF'	1	FL| LD A,8	3	FL| (1B, MAIN: one-shot EXX1 shadow-bank switcher, no (MEM) in RIGHT) + LD A,8 (2B, MAIN + 8): loads shadow scanline counter A'=8 directly without toggling EXA (-1B vs 4B legacy EXA + LD A,8 + EXA)
+39386	LD A,8	2			Collapsed into FL| LD A,8
+39388	EX AF,AF' /*	1			Collapsed into FL| LD A,8 (loop target 39388 advances directly to LD A,(HL) at 39389!)
+39389	LD A,(HL)	1	LD A,(HL)	1	1B load (MAIN): reads glyph byte from (HL) & auto-steps HL+1 under cold-start MEM0 inc-inc!
+39390	LD (DE),A	1	MEM7: LD (DE),A	2	MEM7: (1B, MAIN: Once stationary emulator) + LD (DE),A (1B, MAIN): writes glyph byte to screen (DE) without stepping DE
+39391	LD (BC),A	1	XLRM (BC),A	2	2B native 3:5 zero-disp store (MAIN + 3:5, auto-disarms stride): writes glyph byte to offscreen buffer (BC)
+39392	INC D	1	INC D	1	1B 8-bit increment (MAIN): steps screen scanline D+1
+39393	INC B	1	INC B	1	1B 8-bit increment (MAIN): steps offscreen buffer scanline B+1
+39394	INC HL	1			Stripped: cold-start MEM0 inc-inc already stepped HL+1 at 39389
+39395	EX AF,AF'	1	FL| DEC A	2	FL| (1B, MAIN: one-shot EXX1 shadow-bank switcher, no (MEM) in RIGHT) + DEC A (1B, MAIN): decrements shadow counter A'-1 & sets Z flag without EXA (-1B vs 3B legacy EXA + DEC A + EXA)
+39396	DEC A	1			Collapsed into FL| DEC A
+39397	JR NZ,39389	2	JR NZ,39389	2	Biased MAIN: JR NZ,fd (-10B backward to 39389 within [-192..+573] window)
+39399	POP DE	1	POP ro DE,HL	2	2B masked reverse pop (MAIN + mask 0x0C): restores HL then DE in one op (exact 2B tie vs POP DE + POP HL)
+39400	INC DE	1	INC DE	1	1B 16-bit increment (MAIN): advances room_map pointer DE+1
+39401	POP HL	1			Collapsed into POP ro DE,HL at 39399
+39402	INC HL	1	INC HL	1	1B 16-bit increment (MAIN): advances tile_idx HL+1 & latches LR=HL
+39403	BIT 1,H	2	BIT 1:9| JR Z,39338	4	BIT 1:9| (2B, MAIN + 0x19: targets LR=HL, tests bit 9 [= H bit 1, 512] -> Z flag) + JR Z,fd (2B, MAIN): tests tile_idx == 512 & branches back to 39338 in one fused op (-1B vs 3B BOR BIT 1:1 H + 2B JR Z!)
+39405	JR Z,39338	2			Collapsed into BIT 1:9| JR Z,39338
+39407	RET	1	RET	1	1B return (64 KB mode; 65B total vs 77B legacy = -12B saved!)
+39047	JR Z,39061	2	JR Z,39061	2	Biased MAIN: JR Z,fd (+11B forward to 39061 within [-192..+573] window)
+39049	INC HL	1			Stripped: STEPII| CP (HL) at 39046 already post-incremented HL+1
+39050	DJNZ 39046	2	LOOP 39046	2	Biased MAIN: LOOP bd (MAIN + rel8=-7: decrements B 15x without touching flags & branches back to 39046)
+39052	LD A,(37260)	3	LXRM A,E2	2	2B 3:5 bank-2 load (MAIN + 3:5; 37260=night_mode_flag=E2 in rebuilt EXX2): loads night_mode_flag without DRAM fetch (-1B vs 3B direct nn); Global Always-TEST sets Z flag
+39055	OR A	1			Stripped: Global Always-TEST on LXRM A,E2 already sets Z flag
+39056	CALL NZ,37261	3	ACT NZ| CALL $-1798	4	ACT NZ| (1B, MAIN) + CALL $-1798 (3B, MAIN + rel16=-1798; calls 37261 toggle_night_mode; -1798B backward exceeds CALL fd)
+39059	JR 39068	2	JR 39068	2	Biased MAIN: JR fd (+7B forward to 39068 within [-192..+573] window)
+39061	LD A,(37260) /*	3	LXRM A,E2	2	Branch target 39061: 2B 3:5 bank-2 load (MAIN + 3:5; 37260=night_mode_flag=E2 in rebuilt EXX2): loads night_mode_flag (-1B vs 3B direct nn); Global Always-TEST sets Z flag
+39064	OR A	1			Stripped: Global Always-TEST on LXRM A,E2 already sets Z flag
+39065	CALL Z,37261	3	ACT Z| CALL $-1807	4	ACT Z| (1B, MAIN) + CALL $-1807 (3B, MAIN + rel16=-1807; calls 37261 toggle_night_mode)
+39068	POP AF /*	1	POP AF	1	Branch target 39068: 1B native stack pop (MAIN; restores room_idx in A+F)
+39069	PUSH AF	1	PUSH AF	1	1B native stack push (MAIN; saves room_idx in A+F before CALL 39188)
+39070	LD HL,0	3	WORD| IMMZ LD (IX'+62),0	4	WORD| (1B, MAIN: widens IMMZ to 16-bit 0x0000) + IMMZ (1B, MAIN) + LD (IX'+62),A (2B, MAIN + 62; 23458=interact_scr_ptr=IX'+62 in rebuilt IX'): clears 16-bit interact_scr_ptr=0 before 39188 without clobbering HL or WA (-2B vs 6B legacy)
+39073	LD (23458),HL	3			Collapsed into WORD| IMMZ LD (IX'+62),0
+39076	CALL 39188	3	CALL fd (+110)	2	Biased MAIN: CALL fd (MAIN + rel8=+110: 2B relative call to 39188 unpack_room_tiles within [-192..+573] window! Saves 1B vs CALL nn)
+39079	LD HL,39637	3	LBRO A,BC,HL,0,32,39637	7	2B (LBRO + mask 0x0B) + 5B DB (0, 0, 32, 0x9A, 0xD5): loads A=0, BC=32 (0x0020), & HL=39637 (0x9AD5) in one op
+39082	LD DE,39638	3	REPBC| LD (HL),A	2	REPBC| (1B, MAIN) + LD (HL),A (1B, MAIN): zeroes all 32 bytes (39637..39668) at 2T/byte! (-4B vs 13B legacy LDIR block)
+39085	LD BC,31	3			Collapsed into LBRO A,BC,HL + REPBC| LD (HL),A
+39088	LD (HL),0	2			Collapsed into REPBC| LD (HL),A
+39090	LDIR	2			Collapsed into REPBC| LD (HL),A
+39092	LD C,181	2	LD C,181	2	2B immediate load (MAIN + 181): default day-mode attribute 0xB5
+39094	LD A,(37260)	3	LXRM A,E2	2	2B 3:5 bank-2 load (MAIN + 3:5; 37260=night_mode_flag=E2 in rebuilt EXX2): loads night_mode_flag (-1B vs 3B direct nn); Global Always-TEST sets Z flag
+39097	OR A	1			Stripped: Global Always-TEST on LXRM A,E2 already sets Z flag
+39098	JR Z,39102	2	ACT NZ| LD C,221	3	ACT NZ| (1B, MAIN) + LD C,221 (2B, MAIN + 221): conditionally selects night-mode attribute 0xDD without branching (-1B vs 4B legacy JR Z + LD C,221)
+39100	LD C,221	2			Collapsed into ACT NZ| LD C,221
+39102	LD A,C /*	1	LD A,C	1	Branch target 39102: 1B register transfer (MAIN; LR=A)
+39103	LD DE,39637	3	LD DE,39637	3	3B native immediate pair load (MAIN + 39637)
+39106	CALL 39564	3	CALL fd (+455)	2	Biased MAIN: CALL fd (MAIN + rel8=+455: 2B relative call to 39564 scan_room_tiles within [-192..+573] window! Saves 1B vs CALL nn)
+39109	LD A,(37260)	3	LXRM A,E2	2	2B 3:5 bank-2 load (MAIN + 3:5; 37260=night_mode_flag=E2 in rebuilt EXX2): loads night_mode_flag (-1B vs 3B direct nn); Global Always-TEST sets Z flag
+39112	OR A	1			Stripped: Global Always-TEST on LXRM A,E2 already sets Z flag
+39113	JR Z,39123	2	JR Z,39123	2	Biased MAIN: JR Z,fd (+8B forward to 39123 within [-192..+573] window)
+39115	LD DE,39653	3	LBRO A,DE,140,39653	5	2B (LBRO + mask 0x06) + 3B DB (140, 0x9A, 0xE5): loads A=140 & DE=39653 (0x9AE5) in one op (exact 5B tie vs LD DE,39653 + LD A,140)
+39118	LD A,140	2			Collapsed into LBRO A,DE,140,39653
+39120	CALL 39564	3	CALL fd (+441)	2	Biased MAIN: CALL fd (MAIN + rel8=+441: 2B relative call to 39564 scan_room_tiles within [-192..+573] window! Saves 1B vs CALL nn)
+39123	XOR A /*	1	XOR A,A	1	Branch target 39123: 1B self-terminating ALU (MAIN): clears A=0 so INC A at 39133 produces A=1 in 2B total (-1B vs LD A,1)
+39124	LD (23564),A	3	XLRM E3,A	2	ZR| (1B, MAIN: 0x3C) + XLRM E3,A (1B opcode, imm8 suppressed by ZR|; 23564=special_anim_cnt=E3 in EXX3): zeroes special_anim_cnt=0 in 2B without touching A
+39127	LD (23617),A	3	LD (IY'+31),0	3	3B native shadow IY' immediate store (MAIN + disp8=+31 + imm8=0; 23586 + 31 = 23617 npc_state): zeroes npc_state=0 without touching A
+39130	LD (23457),A	3	LD (IX'+61),0	3	3B native shadow IX' immediate store (MAIN + disp8=+61 + imm8=0; 23396 + 61 = 23457 puzzle_state; delta 23457 - 23617 = -160 exceeds signed 8-bit [-128..+127] R2| delta range, so separate shadow stores are mandatory): zeroes puzzle_state=0 without touching A
+39133	INC A	1	INC A	1	1B 8-bit increment (MAIN): advances A from 0 -> 1 for trigger_latch store
+39134	LD (45170),A	3	LBRM ($+6033),A	4	2B (LBRM + 4:4) + 2B rel16 (+6033): PC-relative store to SMC trigger_latch [45170] (exact 4B tie; preserves SMC offset)
+39137	POP AF	1	POP AF	1	1B native stack pop (MAIN; restores room_idx in A+F)
+39138	CP 16	2	CPJR NZ,A,16,39149	4	4B self-terminating 4:4 CPBR (MAIN + 4:4 + 16 + fd): compares room_idx != 16 & branches to 39149 without clobbering A (-2B vs 6B legacy CP 16 + JR NZ + PUSH/POP AF!)
+39140	JR NZ,39149	2			Collapsed into CPJR NZ,A,16,39149
+39142	PUSH AF	1			Eliminated! LBRM (42741),6 writes immediate 6 directly without touching A
+39143	LD A,6	2	LBRM (42741),6	5	2B (LBRM + 4:4) + 2B addr16 (42741) + 1B imm8 (6): writes 6 directly to [42741] without clobbering A (-2B vs 7B legacy!)
+39145	LD (42741),A	3			Collapsed into LBRM (42741),6
+39148	POP AF	1			Eliminated! A was never modified
+39149	CP 28 /*	2	CPJR NZ,A,28,39175	4	Branch target 39149: 4B self-terminating 4:4 CPBR (MAIN + 4:4 + 28 + fd): compares room_idx != 28 & branches to 39175 in one fetch (exact 4B tie vs CP 28 + JR NZ)
+39151	JR NZ,39175	2			Collapsed into CPJR NZ,A,28,39175
+39153	LD A,(23588)	3	LXRM A,D3	2	2B 3:5 bank-3 load (MAIN + 3:5; 23588=dig_counter=D3 in rebuilt EXX3): loads dig_counter (-1B vs 3B direct nn); Global Always-TEST sets Z flag
+39156	OR A	1			Stripped: Global Always-TEST on LXRM A,D3 already sets Z flag
+39157	JR Z,39175	2	JR Z,39175	2	Biased MAIN: JR Z,fd (+16B forward to 39175 within [-192..+573] window)
+39159	LD B,12	2	LBRO B,HL,12,63496	5	2B (LBRO + mask 0x18) + 3B DB (12, 0xF8, 0x08): loads B=12 (row count) & HL=63496 (0xF808 room map offset) in one op (exact 5B tie vs LD B,12 + LD HL,63496)
+39161	LD HL,63496	3			Collapsed into LBRO B,HL,12,63496
+39164	LD (HL),152 /*	2	LD (HL),152	2	Loop target 39164: 2B native immediate store (MAIN + 152): writes left bridge tile 152 & auto-steps HL+1 under cold-start MEM0 inc-inc! (-1B vs LD (HL),152 + INC HL)
+39166	INC HL	1			Stripped: cold-start MEM0 inc-inc already stepped HL+1 at 39164
+39167	LD (HL),153	2	MEMk: LD (HL+=31),153	4	MEMk: (1B, Once LEFT=(RR+=d), bits_8) + LD (HL),n (1B) + disp8 (+31) + imm8 (153): writes right bridge tile 153 at (HL) & post-steps HL += 31 to next map row in one op (-1B vs LD (HL),153 + OPRR1 ADD HL,31, -2B vs 6B legacy!)
+39169	LD DE,31	3			Collapsed into MEMk: LD (HL+=31),153
+39172	ADD HL,DE	1			Collapsed into MEMk: LD (HL+=31),153
+39173	DJNZ 39164	2	LOOP 39164	2	Biased MAIN: LOOP bd (MAIN + rel8=-10: decrements B 12x without touching flags & branches back to 39164)
+39175	XOR A /*	1	ZR| XLRM D3,0	2	Branch target 39175: ZR| (1B, MAIN: 0x3C) + XLRM D3,A (2B total with ZR| suppressing imm8; 23588=dig_counter=D3 in rebuilt EXX3): clears dig_counter=0 without DRAM store (-2B vs 4B legacy XOR A + direct nn)
+39176	LD (23588),A	3			Collapsed into ZR| XLRM D3,0
+39179	CALL 37244	3	CALL $-1938	3	3B relative long call (MAIN + rel16=-1938; calls 37244 reset_entity_frames; -1938B backward exceeds CALL fd)
+39182	CALL 39332	3	CALL fd (+148)	2	Biased MAIN: CALL fd (MAIN + rel8=+148: 2B relative call to 39332 render_room_map within [-192..+573] window! Saves 1B vs CALL nn)
+39185	JP 47423	3	JP $+8235	3	3B relative long jump (MAIN + rel16=+8235; tail-calls 47423 spawn_room_items)
+39188	LD HL,45180 /c	3	LXRM A,A2	2	Subroutine 39188 (unpack_room_tiles): 2B 3:5 bank-2 load (MAIN + 3:5; 23553=room_idx=A2 in EXX2, strict LFU residency): loads room_idx into A (-1B vs 3B direct nn)
+39191	LD A,(23553)	3	SLA> ZXL HL,A	3	SLA> (1B, MAIN) + ZXL HL,A (2B, MAIN + 3:5): zero-extends room_idx A to 16 bits & doubles (*2) into HL in one op (-3B vs 6B legacy LD HL,45180 + LD E,A + LD D,0 + ADD HL,DE)
+39194	LD E,A	1	MEM5: LDRM HL,(HL+45180)	5	MEM5: (1B, Once RIGHT=(RR+dd), bits_16) + LDRM HL,(HL) (2B, 4:4 zero-disp) + 2B disp16 (45180): reads 16-bit room data ptr directly from (room_idx*2 + 45180) into HL in one op without touching WA or DE! (-3B vs 8B legacy ADD HL,DE + LD E,(HL) + INC HL + LD D,(HL) + EX DE,HL!)
+39195	LD D,0	2			Collapsed into SLA> ZXL HL,A
+39197	ADD HL,DE	1			Collapsed into SLA> ZXL HL,A
+39198	ADD HL,DE	1			Collapsed into MEM5: LDRM HL,(HL+45180)
+39199	LD E,(HL)	1			Collapsed into MEM5: LDRM HL,(HL+45180)
+39200	INC HL	1			Collapsed into MEM5: LDRM HL,(HL+45180)
+39201	LD D,(HL)	1			Collapsed into MEM5: LDRM HL,(HL+45180)
+39202	EX DE,HL	1			Collapsed into MEM5: LDRM HL,(HL+45180)
+39203	LD IX,63488	4	LBRO BC,IX,4:0,63488	5	2B (LBRO + mask 0x18? Note: LBRO mask bits 0..6 = WA,BC,DE,HL,IX,IY,SP, so B uses R2| or LD B,4 [2B] + LD IX,63488 [4B] = 6B vs 6B legacy): loads IX=63488 (0xF800) & outer band count B=4
+39207	LD B,4	2			2B immediate load (MAIN + 4): outer 4-row band count B=4
+39209	PUSH BC /*	1	PUSH ro BC,IX	2	Outer loop target 39209: 2B masked push (MAIN + mask 0x12) saves BC and IX in one op (-1B vs 3B legacy PUSH BC + PUSH IX)
+39210	PUSH IX	2			Collapsed into PUSH ro BC,IX
+39211	LD B,8	2	LD B,8	2	2B immediate load (MAIN + 8): inner 8-column metatile count B=8
+39213	PUSH BC /*	1	PUSH ro BC,HL	2	Inner loop target 39213: 2B masked push (MAIN + mask 0x0A) saves BC and HL in one op (exact 2B tie vs PUSH BC + PUSH HL)
+39214	LD A,(HL)	1	LD A,(HL)	1	1B load (MAIN): reads metatile ID from (HL) & sets LR=A
+39215	LD C,A	1	LD C,A	1	1B register copy (MAIN): saves metatile ID in C for interact check at 39228
+39216	PUSH HL	1			Collapsed into PUSH ro BC,HL at 39213
+39217	LD L,A	1	R4| SLA> ZXL HL,A	4	R4| (1B, MAIN) + SLA> (1B, MAIN) + ZXL HL,A (2B, MAIN + 3:5): zero-extends metatile ID A to 16 bits and shifts left 4x (*16) into HL (-3B vs 7B legacy)
+39218	LD H,0	2			Collapsed into R4| SLA> ZXL HL,A
+39220	ADD HL,HL	1			Collapsed into R4| SLA> ZXL HL,A
+39221	ADD HL,HL	1			Collapsed into R4| SLA> ZXL HL,A
+39222	ADD HL,HL	1			Collapsed into R4| SLA> ZXL HL,A
+39223	ADD HL,HL	1			Collapsed into R4| SLA> ZXL HL,A
+39224	LD DE,50688	3	OPRR1 ADD HL,50688	4	4B universal 4:4 pair add imm16 (MAIN + 4:4 + 50688): adds metatile_defs base 50688 (0xC600) directly to HL without clobbering DE (exact 4B tie)
+39227	ADD HL,DE	1			Collapsed into OPRR1 ADD HL,50688
+39228	LD A,C	1	BPRI CP C,16	3	3B self-terminating 3:5 immediate CP (MAIN + 3:5 + 16): compares metatile ID C == 16 without moving C -> A (exact 3B tie vs LD A,C + CP 16, 1 fewer fetch)
+39229	CP 16	2			Collapsed into BPRI CP C,16
+39231	CALL Z,39408	3	ACT Z| CALL fd (+174)	3	ACT Z| (1B, MAIN) + CALL fd (2B, MAIN + rel8=+174: relative call to 39408 setup_interact_spot within [-192..+573] window; exact 3B tie vs CALL Z,nn)
+39234	LD A,(HL)	1	MEM4: REP4| LBRD (IX+0),(HL), +32, +32, +32	8	MEM4: (1B, Once Width=bits_32) + REP4| (1B, MAIN) + LBRD (IX+0),(HL) (3B, MAIN + 4:4 + anchor 0) + 3x signed disp8 deltas (+32, +32, +32 = 3B): blits all 16 metatile bytes (HL)[0..15] as 4x 32-bit DWORD rows (+0..3, +32..35, +64..67, +96..99) in one hardware repeat loop (-71B vs 79B legacy, -4B vs 12B REP8| WORD|!)
+39235	LD (IX+0),A	3			Collapsed into REP8| WORD| LBRD (IX+0),(HL)
+39238	INC HL	1			Collapsed into REP8| WORD| LBRD
+39239	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39240	LD (IX+1),A	3			Collapsed into REP8| WORD| LBRD
+39243	INC HL	1			Collapsed into REP8| WORD| LBRD
+39244	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39245	LD (IX+2),A	3			Collapsed into REP8| WORD| LBRD
+39248	INC HL	1			Collapsed into REP8| WORD| LBRD
+39249	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39250	LD (IX+3),A	3			Collapsed into REP8| WORD| LBRD
+39253	INC HL	1			Collapsed into REP8| WORD| LBRD
+39254	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39255	LD (IX+32),A	3			Collapsed into REP8| WORD| LBRD
+39258	INC HL	1			Collapsed into REP8| WORD| LBRD
+39259	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39260	LD (IX+33),A	3			Collapsed into REP8| WORD| LBRD
+39263	INC HL	1			Collapsed into REP8| WORD| LBRD
+39264	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39265	LD (IX+34),A	3			Collapsed into REP8| WORD| LBRD
+39268	INC HL	1			Collapsed into REP8| WORD| LBRD
+39269	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39270	LD (IX+35),A	3			Collapsed into REP8| WORD| LBRD
+39273	INC HL	1			Collapsed into REP8| WORD| LBRD
+39274	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39275	LD (IX+64),A	3			Collapsed into REP8| WORD| LBRD
+39278	INC HL	1			Collapsed into REP8| WORD| LBRD
+39279	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39280	LD (IX+65),A	3			Collapsed into REP8| WORD| LBRD
+39283	INC HL	1			Collapsed into REP8| WORD| LBRD
+39284	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39285	LD (IX+66),A	3			Collapsed into REP8| WORD| LBRD
+39288	INC HL	1			Collapsed into REP8| WORD| LBRD
+39289	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39290	LD (IX+67),A	3			Collapsed into REP8| WORD| LBRD
+39293	INC HL	1			Collapsed into REP8| WORD| LBRD
+39294	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39295	LD (IX+96),A	3			Collapsed into REP8| WORD| LBRD
+39298	INC HL	1			Collapsed into REP8| WORD| LBRD
+39299	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39300	LD (IX+97),A	3			Collapsed into REP8| WORD| LBRD
+39303	INC HL	1			Collapsed into REP8| WORD| LBRD
+39304	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39305	LD (IX+98),A	3			Collapsed into REP8| WORD| LBRD
+39308	INC HL	1			Collapsed into REP8| WORD| LBRD
+39309	LD A,(HL)	1			Collapsed into REP8| WORD| LBRD
+39310	LD (IX+99),A	3			Collapsed into REP8| WORD| LBRD
+39313	POP HL	1	POP HL	1	1B native single-pair pop (MAIN) restores metatile index pointer HL
+39314	INC HL	1	INC HL	1	1B 16-bit increment (MAIN): advances to next metatile index in room_layout_table
+39315	LD BC,4	3	OPRR1 ADD IX,4	3	3B 4:4 pair add imm8 (MAIN + 4:4 + 4): advances IX += 4 to next 4-column metatile slot without clobbering BC (-1B vs 4B legacy LD BC,4 + ADD IX,BC)
+39318	ADD IX,BC	2			Collapsed into OPRR1 ADD IX,4
+39320	POP BC	1	POP ro BC	2	2B masked pop (MAIN + mask 0x02) restores inner column counter B (+1B vs 1B POP BC)
+39321	DJNZ 39213	2	LOOP 39213	2	Biased MAIN: LOOP bd (MAIN + rel8=-11: decrements B 8x without touching flags & branches back to 39213)
+39323	POP IX	2	POP ro IX	2	2B masked pop (MAIN + mask 0x10) restores band-start map pointer IX (exact 2B tie vs 2B DD E1 POP IX)
+39325	LD BC,128	3	OPRR1 ADD IX,128	3	3B 4:4 pair add imm8 (MAIN + 4:4 + 128): advances IX += 128 (4 rows x 32 cols) to next band without clobbering BC (-2B vs 5B legacy LD BC,128 + ADD IX,BC)
+39328	ADD IX,BC	2			Collapsed into OPRR1 ADD IX,128
+39330	POP BC	1	POP ro BC	2	2B masked pop (MAIN + mask 0x02) restores outer band counter B
+39331	DJNZ 39209	2	LOOP 39209	2	Biased MAIN: LOOP bd (MAIN + rel8=-24: decrements B 4x without touching flags & branches back to 39209)
+39333	RET	1	RET	1	1B return (64 KB mode)
+39332	LD HL,0 /c	3	LBRO DE,HL,63488,0	6	Subroutine 39332 (render_room_map): 2B (LBRO + mask 0x0C) + 4B DB (0xF8, 0x00, 0x00, 0x00): loads DE=63488 (0xF800 room_map) & HL=0 (tile index) in one op (exact 6B tie)
+39335	LD DE,63488	3			Collapsed into LBRO DE,HL,63488,0
+39338	PUSH HL /*	1	PUSH ro DE,HL	2	Loop target 39338: 2B masked push (MAIN + mask 0x0C) saves DE and HL in one op (exact 2B tie)
+39339	PUSH DE	1			Collapsed into PUSH ro DE,HL
+39340	LD A,H	1	BPRI OR H,88	3	3B self-terminating 3:5 immediate OR (MAIN + 3:5 + 88): computes attr high byte 0x58 | H in-place without touching A (-1B vs 4B legacy)
+39341	OR 88	2			Collapsed into BPRI OR H,88
+39343	LD H,A	1			Collapsed into BPRI OR H,88
+39344	LD A,(DE)	1	ZXL DE,(DE)	2	2B L3:R5 zero-extend low (MAIN + 3:5, auto-disarms stride): reads tile ID from stationary (DE) & zero-extends into DE=0x00:(DE), keeping attr pointer HL intact! (-2B vs PUSH HL + POP DE)
+39345	PUSH AF	1			Eliminated!
+39346	PUSH HL	1			Eliminated!
+39347	LD L,A	1			Collapsed into ZXL DE,(DE)
+39348	LD H,0	2			Collapsed into ZXL DE,(DE)
+39350	LD BC,57088	3	MEM1: LD (HL),(DE+57088)	4	MEM1: (1B, Once LEFT=(RR), RIGHT=(RR+dd), bits_8) + LD (HL),(DE) (1B) + 2B disp16 (57088): copies tile_attr_table[DE] directly to Spectrum attr RAM (HL) without touching A or stepping HL/DE! (-5B net across 39344..39356!)
+39353	ADD HL,BC	1			Collapsed into MEM1: LD (HL),(DE+57088)
+39354	LD A,(HL)	1			Collapsed into MEM1: LD (HL),(DE+57088)
+39355	POP HL	1			Eliminated! HL was never overwritten
+39356	LD (HL),A	1			Collapsed into MEM1: LD (HL),(DE+57088)
+39357	LD A,H	1	BPRI AND H,3	3	3B self-terminating 3:5 immediate AND (MAIN + 3:5 + 3): masks H = H & 3 in-place without touching A (-1B vs 4B legacy)
+39358	AND 3	2			Collapsed into BPRI AND H,3
+39360	RLCA	1	R3| RLCA> OR 64>	4	R3| (1B, MAIN) + RLCA> (1B, MAIN) + OR 64> (2B, MAIN + 64, 2nd ALUOP> auto-terminates on LR=A): shifts left 3x & sets 0x40 screen page in one terminated chain (-1B vs 5B legacy)
+39361	RLCA	1			Collapsed into R3| RLCA> OR 64>
+39362	RLCA	1			Collapsed into R3| RLCA> OR 64>
+39363	OR 64	2			Collapsed into R3| RLCA> OR 64>
+39365	LD H,A	1	LD H,A	1	1B register store (MAIN): sets Spectrum screen address high byte 0x40..0x48 in H
+39366	POP AF	1	EX DE,HL	2	2B V1_TYPE pair swap (CP/EXT H> RST v1): swaps screen address HL <-> saved 16-bit tile ID DE (so DE = screen address, HL = 0x00:tile_id!)
+39367	PUSH HL	1			Eliminated! Screen address is now held safely in DE across 39368..39378
+39368	LD L,A	1	R3| OPRR1 ADD HL,HL	3	R3| (1B, MAIN) + OPRR1 ADD HL,HL (2B, MAIN + 4:4): doubles 16-bit tile ID HL 3x (*8) in one repeat op (-5B vs 8B legacy!)
+39369	LD H,0	2			Collapsed into R3| OPRR1 ADD HL,HL
+39371	ADD HL,HL	1			Collapsed into R3| OPRR1 ADD HL,HL
+39372	ADD HL,HL	1			Collapsed into R3| OPRR1 ADD HL,HL
+39373	ADD HL,HL	1			Collapsed into R3| OPRR1 ADD HL,HL
+39374	LD DE,(23410)	4	ADD> LDXRM HL,SP3	3	ADD> (1B, CP/EXT B> OP_TYPE) + LDXRM HL,SP3 (2B, 3:5 bank-3 pair transfer; SP3 = tile_gfx_ptr in rebuilt EXX3): adds 16-bit tile_gfx_ptr directly into HL without touching DE (-3B vs 6B legacy!)
+39378	ADD HL,DE	1			Collapsed into ADD> LDXRM HL,SP3
+39379	POP DE	1			Eliminated! DE already holds screen address from EX DE,HL at 39366
+39380	LD C,E	1	LD C,E	1	1B register copy (MAIN): sets offscreen buffer low byte C = E
+39381	LD A,D	1	OR 224> LD A,D	3	OR 224> (2B, MAIN + 224) + LD A,D (1B, MAIN): computes offscreen buffer high byte 0xE0 | D into A (LR=A; -1B vs 4B legacy)
+39382	OR 224	2			Collapsed into OR 224> LD A,D
+39384	LD B,A	1	LD B,A	1	1B register store (MAIN): sets offscreen buffer high byte B = 0xE0..0xE8 (BC = offscreen buffer ptr)
+39385	EX AF,AF'	1	FL| LD A,8	3	FL| (1B, MAIN: one-shot EXX1 shadow-bank switcher, no (MEM) in RIGHT) + LD A,8 (2B, MAIN + 8): loads shadow scanline counter A'=8 directly without EXA (-1B vs 4B legacy)
+39386	LD A,8	2			Collapsed into FL| LD A,8
+39388	EX AF,AF' /*	1			Collapsed into FL| LD A,8
+39389	LD A,(HL)	1	LD A,(HL)	1	Loop target 39389: 1B load (MAIN): reads glyph byte from (HL) & auto-steps HL+1 under cold-start MEM0 inc-inc!
+39390	LD (DE),A	1	MEM7: LD (DE),A	2	MEM7: (1B, MAIN: Once stationary emulator) + LD (DE),A (1B, MAIN): writes glyph byte to screen (DE) without stepping DE
+39391	LD (BC),A	1	XLRM (BC),A	2	2B native 3:5 zero-disp store (MAIN + 3:5, auto-disarms stride): writes glyph byte to offscreen buffer (BC)
+39392	INC D	1	INC D	1	1B 8-bit increment (MAIN): steps screen scanline D+1
+39393	INC B	1	INC B	1	1B 8-bit increment (MAIN): steps offscreen buffer scanline B+1
+39394	INC HL	1			Stripped: cold-start MEM0 inc-inc already stepped HL+1 at 39389
+39395	EX AF,AF'	1	FL| DEC A	2	FL| (1B, MAIN: one-shot EXX1 shadow-bank switcher, no (MEM) in RIGHT) + DEC A (1B, MAIN): decrements shadow counter A'-1 & sets Z flag without EXA (-1B vs 3B legacy)
+39396	DEC A	1			Collapsed into FL| DEC A
+39397	JR NZ,39388	2	JR NZ,39389	2	Biased MAIN: JR NZ,fd (-10B backward to 39389 within [-192..+573] window)
+39399	POP DE	1	POP ro DE,HL	2	2B masked reverse pop (MAIN + mask 0x0C): restores HL then DE in one op (exact 2B tie vs POP DE + POP HL)
+39400	INC DE	1	INC DE	1	1B 16-bit increment (MAIN): advances room_map pointer DE+1
+39401	POP HL	1			Collapsed into POP ro DE,HL at 39399
+39402	INC HL	1	INC HL	1	1B 16-bit increment (MAIN): advances tile_idx HL+1 & latches LR=HL
+39403	BIT 1,H	2	BIT 1:9| JR Z,39338	4	BIT 1:9| (2B, MAIN + 0x19: targets LR=HL, tests bit 9 [= H bit 1, 512] -> Z flag) + JR Z,fd (2B, MAIN): tests tile_idx == 512 & branches back to 39338 in one fused op (-1B vs 4B legacy)
+39405	JR Z,39338	2			Collapsed into BIT 1:9| JR Z,39338
+39407	RET	1	RET	1	1B return (64 KB mode)
+39408	PUSH HL /c	1	PUSH ro DE,HL,IX	2	Subroutine 39408 (setup_interact_spot): 2B masked push (MAIN + mask 0x1C) saves DE, HL, and IX in one op (-1B vs 3B legacy)
+39409	PUSH IX	2			Collapsed into PUSH ro DE,HL,IX
+39411	PUSH DE	1			Collapsed into PUSH ro DE,HL,IX
+39412	LD DE,24608	3	OPRR1 ADD IX,24608	4	4B universal 4:4 pair add imm16 (MAIN + 4:4 + 24608): adds screen offset 24608 directly to IX without clobbering DE (-1B vs 5B legacy)
+39415	ADD IX,DE	2			Collapsed into OPRR1 ADD IX,24608
+39417	LD (23458),IX	4	LDRD (IX'+62),IX	3	3B 4:4 shadow IX' 16-bit store (MAIN + 4:4 + 62; 23458=interact_scr_ptr=IX'+62 in rebuilt IX'): saves IX directly (-1B vs 4B legacy DD 22 nn)
+39421	LD DE,4	3	OPRR1 ADD HL,4	3	3B 4:4 pair add imm8 (MAIN + 4:4 + 4): advances HL += 4 directly without clobbering DE (-1B vs 4B legacy)
+39424	ADD HL,DE	1			Collapsed into OPRR1 ADD HL,4
+39425	LD (23460),HL	3	LDRD (IX'+64),HL	3	3B 4:4 shadow IX' 16-bit store (MAIN + 4:4 + 64; 23460=interact_tile_ptr=IX'+64 in rebuilt IX'): saves HL directly (exact 3B tie vs LD (nn),HL)
+39428	POP DE	1	POP ro DE,HL,IX,RET	2	2B masked reverse pop + return (MAIN + mask 0x9C): restores IX, HL, DE, then pops PC (RET) in one op (-3B vs 5B legacy POP DE + POP IX + POP HL + RET!)
+39429	POP IX	2			Collapsed into POP ro DE,HL,IX,RET
+39431	POP HL	1			Collapsed into POP ro DE,HL,IX,RET
+39432	RET	1			Collapsed into POP ro DE,HL,IX,RET
+39433	CALL 44834 /c	3	CALL $+5398	3	Subroutine 39433 (check_interact_trigger): 3B relative long call (MAIN + rel16=+5398; calls 44834 test_player_on_interact_spot)
+39436	RET C	1	RET C	1	1B native conditional return (MAIN): exits when player is not aligned on interact tile
+39437	LD A,(23558)	3	LXRM A,W2	2	2B 3:5 bank-2 load (MAIN + 3:5; 23558=player_state=W2 in rebuilt EXX2): loads player_state into A without DRAM fetch (-1B vs 3B direct nn)
+39440	CP 2	2	CPJR Z,A,2,39455	4	4B self-terminating 4:4 CPBR (MAIN + 4:4 + 2 + fd): compares player_state == 2 & branches to 39455 in one fetch (exact 4B tie vs CP 2 + JR Z)
+39442	JR Z,39455	2			Collapsed into CPJR Z,A,2,39455
+39444	CP 3	2	CPJR NZ,A,3,39470	4	4B self-terminating 4:4 CPBR (MAIN + 4:4 + 3 + fd): compares player_state != 3 & branches directly to RET at 39470 (exact 4B tie vs CP 3 + RET NZ)
+39446	RET NZ	1			Collapsed into CPJR NZ,A,3,39470
+39447	LD A,(23559)	3	LXRM A,C2	2	2B 3:5 bank-2 load (MAIN + 3:5; 23559=state_step=C2 in rebuilt EXX2): loads state_step into A (-1B vs 3B direct nn)
+39450	CP 8	2	CPJR NC,A,8,39470	4	4B self-terminating 4:4 CPBR (MAIN + 4:4 + 8 + fd): compares state_step >= 8 & branches directly to RET at 39470 (exact 4B tie vs CP 8 + RET NC)
+39452	RET NC	1			Collapsed into CPJR NC,A,8,39470
+39453	JR 39461	2	JR 39461	2	Biased MAIN: JR fd (+6B forward to 39461 within [-192..+573] window)
+39455	LD A,(23559) /*	3	LXRM A,C2	2	Branch target 39455: 2B 3:5 bank-2 load (MAIN + 3:5; 23559=state_step=C2 in rebuilt EXX2): loads state_step into A (-1B vs 3B direct nn)
+39458	CP 8	2	CPJR C,A,8,39470	4	4B self-terminating 4:4 CPBR (MAIN + 4:4 + 8 + fd): compares state_step < 8 & branches directly to RET at 39470 (exact 4B tie vs CP 8 + RET C)
+39460	RET C	1			Collapsed into CPJR C,A,8,39470
+39461	PUSH BC /*	1	PUSH ro BC,DE,HL	2	Branch target 39461: 2B masked push (MAIN + mask 0x0E) saves BC, DE, and HL in one op (-1B vs 3B legacy PUSH BC + PUSH HL + PUSH DE)
+39462	PUSH HL	1			Collapsed into PUSH ro BC,DE,HL
+39463	PUSH DE	1			Collapsed into PUSH ro BC,DE,HL
+39464	CALL 39471	3	CALL fd (+5)	2	Biased MAIN: CALL fd (MAIN + rel8=+5: 2B relative call to 39471 redraw_interact_spot within [-192..+573] window! Saves 1B vs CALL nn)
+39467	POP DE	1	POP ro BC,DE,HL,RET	2	2B masked reverse pop + return (MAIN + mask 0x8E): restores HL, DE, BC, then pops PC (RET) in one op (-2B vs 4B legacy POP DE + POP HL + POP BC + RET!)
+39468	POP HL	1			Collapsed into POP ro BC,DE,HL,RET
+39469	POP BC	1			Collapsed into POP ro BC,DE,HL,RET
+39470	RET	1			Collapsed into POP ro BC,DE,HL,RET
+39950	LDD	2	STEPDD| REP3| LD (DE),(HL)	3	STEPDD| (1B, MAIN: forces DEC-DEC stepping) + REP3| (1B, MAIN) + LD (DE),(HL) (1B, MAIN): copies 3 bytes (HL) -> (DE) downward at 2T/byte (-3B vs 6B legacy)
+39952	LDD	2			Collapsed into STEPDD| REP3| LD (DE),(HL)
+39954	LDD	2			Collapsed into STEPDD| REP3| LD (DE),(HL)
+39956	LD A,(HL)	1	MEM7: LD (DE),(HL)	2	MEM7: (1B, MAIN: Once stationary emulator) + LD (DE),(HL) (1B, MAIN): copies 4th byte (HL) -> (DE) directly without stepping HL/DE or touching A (exact 2B tie vs LD A,(HL) + LD (DE),A, 1 fewer fetch!)
+39957	LD (DE),A	1			Collapsed into MEM7: LD (DE),(HL)
+39958	INC H	1	INC H	1	1B 8-bit increment (MAIN): steps source buffer scanline H+1
+39959	INC D	1	INC D	1	1B 8-bit increment (MAIN): steps destination screen scanline D+1
+39960	LD A,H	1	LD A,H	1	1B register transfer (MAIN): loads H into A (LR=A)
+39961	AND B	1	AND A,B	1	1B self-terminating ALU (MAIN: 0xA0): computes H & B (B=4 outer counter -> tests character-cell boundary H & 4 == 0) & sets Z flag (exact 2B tie for 39960..39961)
+39962	CALL Z,40383	3	CALL Z,$+418	3	3B conditional scaled call CALL fdd (MAIN: 0xDE + CC3=Z:dd13*2=+418; calls 40383 step_next_char_row_scr within [-8192..+8190] window! Exact 3B tie vs legacy CALL Z,nn, -1B vs ACT Z| CALL $+dd)
+39965	LDI	2	REP3| LD (DE),(HL)	2	REP3| (1B, MAIN) + LD (DE),(HL) (1B, MAIN, cold-start MEM0 inc-inc): copies 3 bytes (HL) -> (DE) upward at 2T/byte! (-4B vs 6B legacy)
+39967	LDI	2			Collapsed into REP3| LD (DE),(HL)
+39969	LDI	2			Collapsed into REP3| LD (DE),(HL)
+39971	LD A,(HL)	1	MEM7: LD (DE),(HL)	2	MEM7: (1B, MAIN: Once stationary emulator) + LD (DE),(HL) (1B, MAIN): copies 4th byte (HL) -> (DE) directly without stepping HL/DE or touching A
+39972	LD (DE),A	1			Collapsed into MEM7: LD (DE),(HL)
+39973	INC H	1	INC H	1	1B 8-bit increment (MAIN): steps source buffer scanline H+1
+39974	INC D	1	INC D	1	1B 8-bit increment (MAIN): steps destination screen scanline D+1
+39975	LD A,H	1	AND B> LD A,H	2	AND B> (1B, MAIN) + LD A,H (1B, MAIN): masks H & B into A & sets Z flag
+39976	AND B	1			Collapsed into AND B> LD A,H
+39977	CALL Z,40383	3	CALL Z,$+403	3	3B conditional scaled call CALL fdd (MAIN: 0xDE + CC3=Z:dd13*2=+403; calls 40383 step_next_char_row_scr within [-8192..+8190] window! Exact 3B tie vs legacy CALL Z,nn, -1B vs ACT Z| CALL $+dd)
+39980	LDD	2	STEPDD| REP3| LD (DE),(HL)	3	STEPDD| (1B, MAIN: forces DEC-DEC stepping) + REP3| (1B, MAIN) + LD (DE),(HL) (1B, MAIN): copies 3 bytes (HL) -> (DE) downward at 2T/byte (-3B vs 6B legacy)
+39982	LDD	2			Collapsed into STEPDD| REP3| LD (DE),(HL)
+39984	LDD	2			Collapsed into STEPDD| REP3| LD (DE),(HL)
+39986	LD A,(HL)	1	MEM7: LD (DE),(HL)	2	MEM7: (1B, MAIN: Once stationary emulator) + LD (DE),(HL) (1B, MAIN): copies 4th byte (HL) -> (DE) directly without stepping HL/DE or touching A
+39987	LD (DE),A	1			Collapsed into MEM7: LD (DE),(HL)
+39988	INC H	1	INC H	1	1B 8-bit increment (MAIN): steps source buffer scanline H+1
+39989	INC D	1	INC D	1	1B 8-bit increment (MAIN): steps destination screen scanline D+1
+39990	LD A,H	1	AND B> LD A,H	2	AND B> (1B, MAIN) + LD A,H (1B, MAIN): masks H & B into A & sets Z flag
+39991	AND B	1			Collapsed into AND B> LD A,H
+39992	CALL Z,40383	3	CALL Z,$+388	3	3B conditional scaled call CALL fdd (MAIN: 0xDE + CC3=Z:dd13*2=+388; calls 40383 step_next_char_row_scr within [-8192..+8190] window! Exact 3B tie vs legacy CALL Z,nn, -1B vs ACT Z| CALL $+dd)
+39995	LDI	2	REP3| LD (DE),(HL)	2	REP3| (1B, MAIN) + LD (DE),(HL) (1B, MAIN, cold-start MEM0 inc-inc): copies 3 bytes (HL) -> (DE) upward at 2T/byte! (-4B vs 6B legacy)
+39997	LDI	2			Collapsed into REP3| LD (DE),(HL)
+39999	LDI	2			Collapsed into REP3| LD (DE),(HL)
+40001	LD A,(HL)	1	MEM7: LD (DE),(HL)	2	MEM7: (1B, MAIN: Once stationary emulator) + LD (DE),(HL) (1B, MAIN): copies 4th byte (HL) -> (DE) directly without stepping HL/DE or touching A
+40002	LD (DE),A	1			Collapsed into MEM7: LD (DE),(HL)
+40003	INC H	1	INC H	1	1B 8-bit increment (MAIN): steps source buffer scanline H+1
+40004	INC D	1	INC D	1	1B 8-bit increment (MAIN): steps destination screen scanline D+1
+40005	LD A,H	1	AND B> LD A,H	2	AND B> (1B, MAIN) + LD A,H (1B, MAIN): masks H & B into A & sets Z flag
+40006	AND B	1			Collapsed into AND B> LD A,H
+40007	CALL Z,40383	3	CALL Z,$+373	3	3B conditional scaled call CALL fdd (MAIN: 0xDE + CC3=Z:dd13*2=+373; calls 40383 step_next_char_row_scr within [-8192..+8190] window! Exact 3B tie vs legacy CALL Z,nn, -1B vs ACT Z| CALL $+dd)
+40010	LDD	2	STEPDD| REP3| LD (DE),(HL)	3	STEPDD| (1B, MAIN: forces DEC-DEC stepping) + REP3| (1B, MAIN) + LD (DE),(HL) (1B, MAIN): copies 3 bytes (HL) -> (DE) downward at 2T/byte (-3B vs 6B legacy)
+40012	LDD	2			Collapsed into STEPDD| REP3| LD (DE),(HL)
+40014	LDD	2			Collapsed into STEPDD| REP3| LD (DE),(HL)
+40016	LD A,(HL)	1	MEM7: LD (DE),(HL)	2	MEM7: (1B, MAIN: Once stationary emulator) + LD (DE),(HL) (1B, MAIN): copies 4th byte (HL) -> (DE) directly without stepping HL/DE or touching A
+40017	LD (DE),A	1			Collapsed into MEM7: LD (DE),(HL)
+40018	INC H	1	INC H	1	1B 8-bit increment (MAIN): steps source buffer scanline H+1
+40019	INC D	1	INC D	1	1B 8-bit increment (MAIN): steps destination screen scanline D+1
+40020	LD A,H	1	AND B> LD A,H	2	AND B> (1B, MAIN) + LD A,H (1B, MAIN): masks H & B into A & sets Z flag
+40021	AND B	1			Collapsed into AND B> LD A,H
+40022	CALL Z,40383	3	ACT Z| CALL $+358	4	ACT Z| (1B, MAIN) + CALL $+358 (3B, MAIN + rel16=+358; calls 40383 step_next_char_row_scr, +358B forward)
+40025	POP BC	1	POP ro BC	2	2B masked pop (MAIN + mask 0x02): restores inner 4-band counter B (+1B vs 1B POP BC)
+40026	DJNZ 39931	2	LOOP 39931	2	Biased MAIN: LOOP bd (MAIN + rel8=-98: decrements B 4x without touching flags & branches back to 39931)
+40028	INC IX	2	OPRR1 ADD IX,4	3	3B 4:4 pair add imm8 (MAIN + 4:4 + 4): advances entity struct pointer IX += 4 to next entity (-5B vs 8B legacy 4x INC IX!)
+40030	INC IX	2			Collapsed into OPRR1 ADD IX,4
+40032	INC IX	2			Collapsed into OPRR1 ADD IX,4
+40034	INC IX	2			Collapsed into OPRR1 ADD IX,4
+40036	POP BC	1	POP ro BC	2	2B masked pop (MAIN + mask 0x02): restores outer 5-entity counter B (+1B vs 1B POP BC)
+40037	DEC B	1	JP NZ,39917	3	3B relative long jump (MAIN + rel16=-123; note: DEC B [1B] + JR NZ,39917 [2B] = 3B total vs 4B legacy DEC B + JP NZ,39917 = -1B saved!)
+40038	JP NZ,39917	3	JR NZ,39917	2	Biased MAIN: JR NZ,fd (-123B backward to 39917 within [-192..+573] window! Saves 1B vs 3B JP nn)
+40041	RET	1	RET	1	1B return (64 KB mode)
+40042	EXX /c	1	FL/EX1| ZR| LD BC,0	3	Subroutine 40042 (draw_sprite_column): FL/EX1| (1B, MAIN: 0x27, one-shot EXX1 switcher) + ZR| (1B, MAIN: 0x3C) + LD BC,nn (1B, MAIN: 0x01): clears shadow BC'=0 directly in EXX1 (-2B vs 5B legacy)
+40043	LD BC,0	3			Collapsed into FL/EX1| ZR| LD BC,0
+40046	EXX	1			Collapsed into FL/EX1| ZR| LD BC,0
+40047	CALL 40050	3	LD HL,40062	3	3B native immediate pair load (MAIN: 0x29 + 40062; HL is dead on entry since 40062 overwrites H=255 and 40077 sets L=A): loads scanline-loop entry address 40062
+40050	CALL 40053 /*	3	REP23| PUSH HL	3	REP3| (1B, MAIN) + REP8| (1B, MAIN; paired octant R3:R8 = 24 iterations, zero inline immediates!) + PUSH HL (1B, MAIN): pushes 24 return vectors to 40062 onto stack
+40053	CALL 40056 /*	3			1B native single-pair pop (MAIN: 0xE1): drops 1 vector so 23 stacked vectors + 1 fall-through execute 40062..40166 strictly 24 times! (-8B vs 15B legacy 5x CALL nn, -3B vs 10B 5x CALL fd!)
+40056	CALL 40062 /*	3			Collapsed into LD HL,40062 + REP3| REP8| PUSH HL + POP HL
+40059	CALL 40062	3			Collapsed into LD HL,40062 + REP3| REP8| PUSH HL + POP HL
+40062	LD H,255 /*	2	LD H,255	2	Cascade target 40062 (24-scanline sprite row blitter): 2B immediate load (MAIN + 255): sets H=0xFF (inverse-mask lookup page)
+40064	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) to EXX1 shadow registers (H'=0 facing right, H'=254 facing left)
+40065	LD A,(DE)	1	LD A,(DE)	1	1B load (MAIN): reads left-half sprite byte from (DE) & auto-steps DE+1 under cold-start MEM0 inc-inc!
+40066	NOP	1	INC H	1	1B 8-bit increment (MAIN): tests H' != 0 (facing left) in tandem with DEC H below
+40067	NOP	1	DEC H	1	1B 8-bit decrement (MAIN): restores H' & sets Z=0 (NZ) iff H' != 0 (facing left)
+40068	INC DE	1	ACT NZ| MIRR1 NOP	4	ACT NZ| (1B, MAIN: 0xC0) + MIRR1 (2B, CP/EXT B> CPL> CPL_TYPE) + NOP (1B, NOP_TYPE terminator): conditionally mirrors 1bpp sprite bits in A (LR=A) when facing left (H' != 0) and terminates cleanly without fusing into LD B,A!
+40069	LD B,A	1	LD B,A	1	1B register copy (MAIN): saves current row's left sprite byte in B'
+40070	LD A,(DE)	1	NOSTEP| LD A,(DE)	2	NOSTEP| (1B, MAIN: 0x51) + LD A,(DE) (1B, MAIN): reads right-half sprite byte from (DE) without stepping DE
+40071	NOP	1	INC H	1	1B 8-bit increment (MAIN): tests H' != 0 (facing left)
+40072	NOP	1	DEC H	1	1B 8-bit decrement (MAIN): restores H' & sets Z=0 (NZ) iff H' != 0
+40073	OR B	1	ACT NZ| MIRR1 NOP	4	ACT NZ| (1B, MAIN: 0xC0) + MIRR1 (2B, CP/EXT B> CPL> CPL_TYPE) + NOP (1B, NOP_TYPE terminator): conditionally mirrors right 1bpp sprite byte in A (LR=A) when facing left (H' != 0)
+40074	OR C	1	OR A,B	1	1B self-terminating ALU (MAIN: 0xB0): combines left | right sprite silhouette bits in A (followed by 1B OR A,C at 40074 and 1B LD C,B at 40075)
+40075	LD C,B	1	OR A,C	1	1B self-terminating ALU (MAIN: 0xB1): dilates silhouette vertically with previous row's union C' (followed by 1B LD C,B at 40075)
+40076	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) back to EXX0 primary bank
+40077	LD L,A	1	LD L,A	1	1B register copy (MAIN): sets mask table index L = combined silhouette byte (HL = 0xFF00 + silhouette)
+40078	LD D,(HL)	1	NOSTEP| LD D,(HL)	2	NOSTEP| (1B, MAIN: 0x51) + LD D,(HL) (1B, MAIN): looks up inverted 1px-dilated AND-mask byte (0xFF00..0xFFFF) into D without stepping HL!
+40079	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) to EXX1 shadow registers
+40080	LD A,B	1	LD A,B	1	1B register copy (MAIN): retrieves current row's left sprite byte B'
+40081	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) back to EXX0 primary bank
+40082	LD L,A	1	LD L,A	1	1B register copy (MAIN: 0x6F): sets L = sprite pixel byte (H=0xFF)
+40083	LD A,H	1	ZXL DE,D	2	2B L3:R5 zero-extend low (MAIN + 3:5): loads DE = 0x00:D (D=0, E=AND_mask_byte) in one op
+40084	INC H	1	CPL> LD E,E	2	CPL> (1B, MAIN: 0x2F) + LD E,E (1B, MAIN: 0x5B): inverts E = ~AND_mask_byte so DE = 0x00:(~mask) for 0-filled left shifts
+40085	JP (IY)	2	INC H	1	1B 8-bit increment (MAIN: 0x24): wraps H from 0xFF -> 0x00 (HL = 0x00:sprite_byte)
+40091	ADD HL,HL /c	1	LDRR IY,BC	2	2B universal 4:4 pair transfer (MAIN: 0x0B + 0xB3; IY freed by eliminating JP (IY)!): saves screen pointer BC in IY without stack traffic
+40092	SLL D	2	ZXL BC,W	2	2B L3:R5 zero-extend low (MAIN + 3:5): loads shift count BC = 0x00:W (k = x & 7, 0..7) in one op
+40094	RLA	1	REPBC| MEM4: OPRR1 ADD DE,DE	4	REPBC| (1B, MAIN: 0x9F; runs 0 passes when BC==0!) + MEM4: (1B, Once Width=bits_32) + OPRR1 ADD DE,DE (2B, MAIN + 4:4): shifts 32-bit DE:HL left k bits in hardware, shifting both sprite word HL and inverted mask DE simultaneously!
+40095	ADD HL,HL	1	LDRR BC,IY	2	2B universal 4:4 pair transfer (MAIN: 0x0B + 0x3B): restores screen pointer BC from IY
+40096	SLL D	2			Collapsed into LDRR IY,BC + ZXL BC,W + REPBC| MEM4: OPRR1 ADD DE,DE + LDRR BC,IY (-19B across 40091..40118!)
+40098	RLA	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40099	ADD HL,HL	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40100	SLL D	2			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40102	RLA	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40103	ADD HL,HL	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40104	SLL D	2			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40106	RLA	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40107	ADD HL,HL	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40108	SLL D	2			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40110	RLA	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40111	ADD HL,HL	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40112	SLL D	2			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40114	RLA	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40115	ADD HL,HL	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40116	SLL D	2			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40118	RLA	1			Collapsed into REPBC| MEM4: OPRR1 ADD DE,DE
+40119	LD E,A	1	WORD| FL/EX1| CPL> LD A,E	4	WORD| (1B, MAIN) + FL/EX1| (1B, MAIN: 0x27, mode-1 writeback to RIGHT after ALUOP>) + CPL> (1B, MAIN: 0x2F) + LD A,E (1B, MAIN: 0x7B; E maps to bank-0 DE0 under WORD| per 3.2): bitwise-inverts all 16 bits of DE in-place -> 1-filled LEFT mask (D) and RIGHT mask (E) without hitting LLRO/LHRO!
+40120	LD A,(BC)	1	CPL> LD E,E	2	CPL> (1B, MAIN: 0x2F) + LD E,E (1B, MAIN: 0x5B): re-inverts E (low byte) -> 1-filled RIGHT column AND-mask!
+40121	AND E	1			Collapsed into AND E> PTR| LD A,C
+40122	OR H	1	OR A,H	1	1B self-terminating ALU (MAIN: 0xB4): ORs shifted sprite left byte H onto masked background
+40123	LD (BC),A	1	PTR| LD C,A	2	PTR| (1B, MAIN: 0x02, converts C -> (BC0) with no_stride!) + LD C,A (1B, MAIN: 0x4F): writes masked+ORed left byte back to offscreen buffer (BC0) (exact 2B tie vs 1B LD (BC),A + 1B NOSTEP|, or 2B XLRM (BC),A)
+40124	INC C	1	INC C	1	1B 8-bit increment (MAIN: 0x0C): advances buffer pointer to right adjacent byte C+1
+40125	LD A,(BC)	1	AND D> PTR| LD A,C	3	AND D> (1B, MAIN: 0xA2) + PTR| (1B, MAIN: 0x02, converts C -> (BC0) with no_stride!) + LD A,C (1B, MAIN: 0x79): reads right buffer byte (BC0) & masks with D in one fused op (exact 3B tie vs LD A,(BC) + AND D, 1 fewer fetch!)
+40126	AND D	1			Collapsed into AND D> PTR| LD A,C
+40127	OR L	1	OR A,L	1	1B self-terminating ALU (MAIN: 0xB5): ORs shifted sprite right spill byte L onto masked background
+40128	LD (BC),A	1	PTR| LD C,A	2	PTR| (1B, MAIN: 0x02, converts C -> (BC0) with no_stride!) + LD C,A (1B, MAIN: 0x4F): writes masked+ORed right byte back to offscreen buffer (BC0)
+40129	DEC C	1	DEC C	1	1B 8-bit decrement (MAIN: 0x0D): restores buffer column pointer C-1
+40130	INC B /*	1	INC B	1	Branch target 40130 (jumped to by 40171 JP 40130): 1B 8-bit increment (MAIN: 0x04): steps offscreen buffer scanline B+1
+40131	LD A,B	1	AND 7> LD A,B	3	AND 7> (2B, MAIN: 0xE6 + 7) + LD A,B (1B, MAIN: 0x78): masks B & 7 into A (LR=A) & sets Z flag (-1B vs 4B legacy LD A,B + AND 7 + RET NZ)
+40132	AND 7	2			Collapsed into AND 7> LD A,B
+40134	RET NZ	1	RET NZ	1	1B native conditional return (MAIN: 0xC0): returns immediately while still inside the 8-scanline character cell (B & 7 != 0)
+40135	DEC B	1	DEC B	1	1B 8-bit decrement (MAIN: 0x05): reverts scanline carry from INC B
+40136	LD A,C	1	BPRI ADD C,32	3	3B self-terminating 3:5 immediate ADD (MAIN: 0xCE + 3:5 + 32): advances C += 32 to next character row & sets Carry (E-CY=1) when C wraps past 255 (bottom row 224..255 of screen third!)
+40137	CPL	1			Eliminated! C + 32 sets Carry directly when C >= 224
+40138	AND 224	2			Eliminated!
+40140	JR Z,40151	2	JR C,40151	2	Biased MAIN: JR C,fd (branches to 40151 when C wrapped past 255, preserving C & Carry!)
+40142	LD A,C	1	BPRI AND B,248	3	3B self-terminating 3:5 immediate AND (MAIN: 0xCE + 3:5 + 248): clears scanline bits B &= 248 (0xF8 -> scanline 0)
+40143	ADD A,32	2			Collapsed into BPRI ADD C,32 at 40136
+40145	LD C,A	1			Collapsed into BPRI ADD C,32 at 40136
+40146	LD A,B	1			Collapsed into BPRI AND B,248 at 40142
+40147	AND 248	2			Collapsed into BPRI AND B,248 at 40142
+40149	LD B,A	1			Collapsed into BPRI AND B,248 at 40142
+40150	RET	1	RET	1	1B return (64 KB mode)
+40151	LD A,C /*	1	DUAL_ACT B, AND 248, ADD 8	5	Branch target 40151 (entered via JR C,40151 from 40140 when C wrapped past 255 -> C already equals old C & 31!): DUAL_ACT (1B, MAIN: 0x59) + desc16 (2B) + 2x imm8 (248, 8 = 2B): computes B = (B & 248) + 8 in-place without touching A! (-4B vs 9B legacy LD A,C + AND 31 + LD C,A + LD A,B + AND 248 + ADD A,8 + LD B,A!)
+40152	AND 31	2			Eliminated! BPRI ADD C,32 at 40136 already wrapped C mod 256 = C & 31
+40154	LD C,A	1			Eliminated!
+40155	LD A,B	1			Collapsed into DUAL_ACT B, AND 248, ADD 8
+40156	AND 248	2			Collapsed into DUAL_ACT B, AND 248, ADD 8
+40158	ADD A,8	2			Collapsed into DUAL_ACT B, AND 248, ADD 8
+40160	LD B,A	1			Collapsed into DUAL_ACT B, AND 248, ADD 8
+40161	BIT 4,A	2	BOR BIT 1:4 B	3	3B self-terminating 4:4:4:4 bit test (MAIN: 0x4C + 0xEC + 0x14): tests bit 4 of B (offscreen buffer wrap past 0xF7xx -> 0x10 bit set) & sets Z flag (+1B vs 2B BIT 4,A; avoids touching A)
+40163	RET Z	1	RET Z	1	1B native conditional return (MAIN: 0xC8): returns when still inside buffer thirds 0..2
+40164	LD B,224	2	LD B,224	2	2B immediate load (MAIN: 0x06 + 224): wraps B back to top of offscreen buffer 0xE0 (224; 11B total for 40151..40166 vs 16B legacy = -5B saved!)
+40166	RET	1	RET	1	1B return (64 KB mode)
+40167	LD A,(BC) /c	1	DUAL_ACT (BC), AND D, OR L	3	Branch target 40167 (unshifted k == 0 fast path): DUAL_ACT (1B, MAIN: 0x59) + desc16 (2B, zero imm8s, auto-disarms BC stride): reads (BC), masks & D, ORs | L, and writes result back to (BC) in ONE 3-byte instruction without touching A! (-1B vs 4B legacy, -3B vs 6B PTR| chain!)
+40168	AND D	1			Collapsed into DUAL_ACT (BC), AND D, OR L
+40169	OR L	1			Collapsed into DUAL_ACT (BC), AND D, OR L
+40170	LD (BC),A	1			Collapsed into DUAL_ACT (BC), AND D, OR L
+40171	JP 40130	3	JR 40130	2	Biased MAIN: JR fd (-41B backward to 40130 within [-192..+573] window! Saves 1B vs 3B JP nn; 5B total for 40167..40173 vs 7B legacy = -2B saved!)
+40174	LD A,L /c	1	LD A,L	1	Subroutine 40174 (pixel_xy_to_buf_ptr; entry L=x, H=y): 1B register copy (MAIN: 0x7D): loads pixel X into A
+40175	PUSH AF	1	PUSH AF	1	1B native stack push (MAIN: 0xF5): saves pixel X (low 3 bits x & 7 needed at 40205)
+40176	RRCA	1	R3| RRC> AND 31>	4	R3| (1B, MAIN) + RRC> (1B, MAIN) + AND 31> (2B, MAIN + 31, 2nd ALUOP> auto-terminates on LR=A): shifts X right 3x & masks column 0..31 in one terminated chain (-1B vs 5B legacy RRCA x3 + AND 31!)
+40177	RRCA	1			Collapsed into R3| RRC> AND 31>
+40178	RRCA	1			Collapsed into R3| RRC> AND 31>
+40179	AND 31	2			Collapsed into R3| RRC> AND 31>
+40181	LD C,A	1	LD C,A	1	1B register copy (MAIN: 0x4F): sets buffer column X >> 3 in C
+40182	LD A,H	1	AND 127> LD A,H	3	AND 127> (2B, MAIN + 127) + LD A,H (1B, MAIN: 0x7C): masks Y & 127 (0x7F) into A in one fused op (LR=A; -1B vs 4B legacy LD A,H + AND 127)
+40183	AND 127	2			Collapsed into AND 127> LD A,H
+40185	RLCA	1	R2| RLC> AND 224>	4	R2| (1B, MAIN) + RLC> (1B, MAIN) + AND 224> (2B, MAIN + 224, 2nd ALUOP> auto-terminates on LR=A): rotates Y<<2 & masks char-row bits [7:5] in one terminated chain (-1B vs 5B legacy RLCA + RLCA + AND 224 + OR C)
+40186	RLCA	1			Collapsed into R2| RLC> AND 224>
+40187	AND 224	2			Collapsed into R2| RLC> AND 224>
+40189	OR C	1	OR A,C	1	1B self-terminating ALU (MAIN: 0xB1): combines char-row bits with column C
+40190	LD C,A	1	LD C,A	1	1B register copy (MAIN: 0x4F): finalizes low byte C of offscreen buffer pointer
+40191	LD A,H	1	AND 7> LD A,H	3	AND 7> (2B, MAIN + 7) + LD A,H (1B, MAIN: 0x7C): extracts fine scanline Y & 7 into A in one fused op (LR=A; -1B vs 4B legacy LD A,H + AND 7)
+40192	AND 7	2			Collapsed into AND 7> LD A,H
+40194	LD B,A	1	LD B,A	1	1B register copy (MAIN: 0x47): saves scanline Y & 7 in B
+40195	LD A,H	1	AND 64> LD A,H	3	AND 64> (2B, MAIN + 64) + LD A,H (1B, MAIN: 0x7C): extracts screen-third bit Y & 64 (0x40) into A in one fused op (LR=A; -1B vs 4B legacy LD A,H + AND 64)
+40196	AND 64	2			Collapsed into AND 64> LD A,H
+40198	RRCA	1	R3| RRC> OR B>	3	R3| (1B, MAIN) + RRC> (1B, MAIN) + OR B> (1B, MAIN: 0xB0, 2nd ALUOP> auto-terminates on LR=A): shifts bit 6 right 3x -> bit 3 (0x08) & ORs with scanline B in one terminated chain (-1B vs 4B legacy RRCA x3 + OR B)
+40199	RRCA	1			Collapsed into R3| RRC> OR B>
+40200	RRCA	1			Collapsed into R3| RRC> OR B>
+40201	OR B	1			Collapsed into R3| RRC> OR B>
+40202	OR 224	2	OR A,224	2	2B self-terminating immediate OR (MAIN: 0xB7 + 224): sets 0xE0 offscreen buffer page in A
+40204	LD B,A	1	LD B,A	1	1B register copy (MAIN: 0x47): finalizes high byte B of offscreen buffer pointer (BC = 0xE000..0xF7FF)
+40205	POP AF	1	POP AF	1	1B native stack pop (MAIN: 0xF1): restores pixel X into A
+40206	AND 7	2	AND A,7	2	2B self-terminating immediate AND (MAIN: 0xA7 + 7): masks sub-pixel X shift count k = x & 7 (0..7)
+40208	LD IY,40167	4	LBRR W,A	2	2B universal 4:4 register transfer (MAIN: 0x03 + 0x01): stashes k = x & 7 in W (WA high byte) for REPBC| shift loop at 40092, eliminating entire JP (IY) jump table! (-14B vs 16B legacy 40208..40223!)
+40212	RET Z	1	RET	1	1B return (64 KB mode; 36B total for 40174..40224 vs 57B legacy = -21B saved!)
+40213	ADD A,A	1			Eliminated! Jump-table offset calculation replaced by LBRR W,A
+40214	ADD A,A	1			Eliminated!
+40215	LD E,A	1			Eliminated!
+40216	LD D,0	2			Eliminated!
+40218	LD IY,40087	4			Eliminated!
+40222	ADD IY,DE	2			Eliminated!
+40224	RET	1			Collapsed into RET at 40212
+40225	EXX /c	1	EXX	1	Subroutine 40225 (save_ent_bg_patch; saves 4x24 screen background under entity IX): 1B native MAIN bank switch (MAIN: 0x41) to EXX1
+40226	LD D,(IX+0)	3	LD D,(IX+0)	3	3B indexed load (DD 56 00 / Z80|): loads entity X into D'
+40229	LD E,(IX+1)	3	LD E,(IX+1)	3	3B indexed load (DD 5E 01 / Z80|): loads entity Y into E'
+40232	EXX	1	EXX	1	1B native MAIN bank switch (MAIN: 0x41) back to EXX0 primary bank
+40233	PUSH BC	1	PUSH BC	1	1B native single-pair push (MAIN: 0xC5): saves outer entity counter B
+40234	CALL 40310	3	CALL fd (+74)	2	Biased MAIN: CALL fd (MAIN: 0xDC + rel8=+74: 2B relative call to 40310 calc_ent_bg_buf_ptr within [-192..+573] window! Saves 1B vs CALL nn)
 40241	LD B,1				
 40243	CALL 40264				
 40246	POP HL				
@@ -1552,33 +1551,33 @@ warning - translation is always outdated due to evolution of ISA
 40378	CALL 40383				
 40381	EX DE,HL				
 40382	RET				
-40383	DEC H /c				
-40384	LD A,L				
-40385	CPL				
-40386	AND 224				
-40388	JR Z,40404				
-40390	LD A,L				
-40391	ADD A,32				
-40393	LD L,A				
-40394	LD A,H				
-40395	AND 248				
-40397	LD H,A				
-40398	LD A,H				
-40399	AND 95				
-40401	LD D,A				
-40402	LD E,L				
-40403	RET				
-40404	LD A,L /*				
-40405	AND 31				
-40407	LD L,A				
-40408	LD A,H				
-40409	AND 248				
-40411	ADD A,8				
-40413	LD H,A				
-40414	AND 95				
-40416	LD D,A				
-40417	LD E,L				
-40418	RET				
+40383	DEC H /c	1	DEC H	1	Subroutine 40383 (step_next_char_row_scr): 1B 8-bit decrement (MAIN): reverts scanline carry from INC H
+40384	LD A,L	1	BPRI ADD L,32	3	3B self-terminating 3:5 immediate ADD (MAIN: 0xCE + 3:5 + 32): advances L += 32 to next character row & sets Carry (E-CY=1) if L wrapped past 255 (bottom row 224..255 of screen third!)
+40385	CPL	1			Eliminated! L + 32 sets Carry directly when L >= 224
+40386	AND 224	2			Eliminated!
+40388	JR Z,40404	2	ACT C| BPRI ADD H,8	4	ACT C| (1B, MAIN: 0xD8) + BPRI ADD H,8 (3B, MAIN: 0xCE + 3:5 + 8): runs immediately while Carry from ADD L,32 is live, conditionally stepping H += 8 to next screen third!
+40390	LD A,L	1			3B self-terminating 3:5 immediate AND (MAIN: 0xCE + 3:5 + 248): clears scanline bits H &= 248 (0xF8 -> scanline 0; commutes with +8 since 8 only affects bit 3!)
+40391	ADD A,32	2			Collapsed into BPRI ADD L,32 at 40384
+40393	LD L,A	1			Collapsed into BPRI ADD L,32 at 40384
+40394	LD A,H	1			Collapsed into BPRI AND H,248 at 40390
+40395	AND 248	2			Collapsed into BPRI AND H,248 at 40390
+40397	LD H,A	1			Collapsed into BPRI AND H,248 at 40390
+40398	LD A,H	1			AND 95> (2B, MAIN: 0xE6 + 95) + LD D,H (1B, MAIN: 0x54): masks H & 95 (0x5F -> converts 0xE0..0xF7 buffer addr to 0x40..0x57 screen addr) directly into D without touching A (-1B vs 4B legacy)
+40399	AND 95	2			Collapsed into AND 95> LD D,H
+40401	LD D,A	1			Collapsed into AND 95> LD D,H
+40402	LD E,L	1			1B register copy (MAIN: 0x5D): mirrors low byte E = L
+40403	RET	1			1B return (64 KB mode; 16B total for 40383..40418 vs 38B legacy = -22B saved, 100% flag-safe!)
+40404	LD A,L /*	1			Collapsed into ACT C| BPRI ADD H,8
+40405	AND 31	2			Collapsed into BPRI ADD L,32
+40407	LD L,A	1			Collapsed into BPRI ADD L,32
+40408	LD A,H	1			Collapsed into BPRI AND H,248 + ACT C| BPRI ADD H,8
+40409	AND 248	2	BPRI AND H,248	3	Collapsed into BPRI AND H,248
+40411	ADD A,8	2			Collapsed into ACT C| BPRI ADD H,8
+40413	LD H,A	1			Collapsed into ACT C| BPRI ADD H,8
+40414	AND 95	2	AND 95> LD D,H	3	Collapsed into AND 95> LD D,H
+40416	LD D,A	1			Collapsed into AND 95> LD D,H
+40417	LD E,L	1	LD E,L	1	Collapsed into LD E,L at 40402
+40418	RET	1	RET	1	Collapsed into RET at 40403
 40419	LD IX,23566 /c				
 40423	LD B,2				
 40425	PUSH BC /*				
