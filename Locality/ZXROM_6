@@ -33,6 +33,9 @@ LFU-Cached BASER Register Allocation (Full 32 Bytes — 16 Pure 16-Bit Pointers/
    - SP3 (pair 30): RAMTOP ($5CB2..$5CB3, top of BASIC RAM pointer, 5 pure 16-bit refs)
    - PC3 (pair 31): T_ADDR ($5C74..$5C75, syntax table scan pointer, 4 pure 16-bit refs)
 
+Unified Variable-Length Vector Table (BASEB == BASEV, 142 entries v0..v141, 284 bytes — Zero Unused Padding):
+ - Trampoline Elimination & Unified Table Rule: BASEB == BASEV unites all out-of-window JP/CALL targets (excluding *3-scaled CALL fd, LOOP bd, JR fd, and CPBR/CPBRW +fd/+bd within [-576..+573] bytes and 3-byte CALL fdd within [-8192..+8190] bytes) with all remaining RAM variables, ROM lookup tables, constants, and I/O ports outside EXX2/EXX3 across v0..v141 (v0..v3 reserved for 1-byte RST v0..v3: v0=7306 REPORT_C, v1=9520 SYNTAX_Z_CHECK, v2=7150 CHECK_END_STATEMENT, v3=5633 CHAN_OPEN; v79=5618 PRINT_A_2 bypassing $0010 trampoline; v35=116 CH_ADD_PLUS_1 merging $0020 trampoline; v81=13147 CALCULATE bypassing $0028 trampoline; v141=65535 $FFFF constant).
+
 warning - translation is always outdated due to evolution of ISA
 
 0	DI 	1	ED DI	2	2B ED-page disable interrupts (MAIN: 0xED + ED: 0xF3; MAIN: 0xF3 is SILENT|, +1B vs 1B legacy DI)
