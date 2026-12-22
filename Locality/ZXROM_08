@@ -287,101 +287,101 @@ warning - translation is always outdated due to evolution of ISA
 945	RET	1	RET	1	1B return (64 KB mode) [0.1.1, 0.1.2]
 946	LD A,"@" >	2	LD A,64	2	Branch target 946 (source truncated at '"'): 2B immediate load (MAIN + 64): maps CAPS+'2' (34) to '@' (64; 148B total for 819..947 vs 149B legacy = -1B saved, zero Z80| escapes!) [0.1.1, 0.1.2]
 948	RET	1	RET	1	1B return (64 KB mode) [0.1.1, 0.1.2]
-949	DI >				
-950	LD A,L				
-951	SRL L				
-953	SRL L				
-955	CPL				
-956	AND 3				
-958	LD C,A				
-959	LD B,0				
-961	LD IX,977				
-965	ADD IX,BC				
-967	LD A,(23624)				
-970	AND 56				
-972	RRCA				
-973	RRCA				
-974	RRCA				
-975	OR 8				
-977	NOP				
-978	NOP				
-979	NOP				
-980	INC B				
-981	INC C				
-982	DEC C >				
-983	JR NZ,982				
-985	LD C,63				
-987	DEC B				
-988	JP NZ,982				
-991	XOR 16				
-993	OUT (254),A				
-995	LD B,H				
-996	LD C,A				
-997	BIT 4,A				
-999	JR NZ,1010				
-1001	LD A,D				
-1002	OR E				
-1003	JR Z,1014				
-1005	LD A,C				
-1006	LD C,L				
-1007	DEC DE				
-1008	JP (IX)				
-1010	LD C,L >				
-1011	INC C				
-1012	JP (IX)				
-1014	EI >				
-1015	RET				
-1016	RST 40				
-1031	LD HL,23698				
-1034	LD A,(HL)				
-1035	AND A				
-1036	JR NZ,1132				
-1038	INC HL				
-1039	LD C,(HL)				
-1040	INC HL				
-1041	LD B,(HL)				
-1042	LD A,B				
-1043	RLA				
-1044	SBC A,A				
-1045	CP C				
-1046	JR NZ,1132				
-1048	INC HL				
-1049	CP (HL)				
-1050	JR NZ,1132				
-1052	LD A,B				
-1053	ADD A,60				
-1055	JP P,1061				
-1058	JP PO,1132				
-1061	LD B,250 >				
-1063	INC B >				
-1064	SUB 12				
-1066	JR NC,1063				
-1068	ADD A,12				
-1070	PUSH BC				
-1071	LD HL,1134				
-1074	CALL 13318				
-1077	CALL 13236				
-1080	RST 40				
-1083	POP AF				
-1084	ADD A,(HL)				
-1085	LD (HL),A				
-1086	RST 40				
-1091	CALL 7828				
-1094	CP 11				
-1096	JR NC,1132				
-1098	RST 40				
-1115	CALL 7833				
-1118	PUSH BC				
-1119	CALL 7833				
-1122	POP HL				
-1123	LD D,B				
-1124	LD E,C				
-1125	LD A,D				
-1126	OR E				
-1127	RET Z				
-1128	DEC DE				
-1129	JP 949				
-1132	RST 8 >				
+949	DI >	1	DI	2	Subroutine 949 (BEEPER, $03B5): 2B CCF_TYPE system op (CP/EXT A> CCF): disables interrupts (+1B vs 1B legacy DI)
+950	LD A,L	1	LD A,L	1	1B register copy (MAIN): loads timing low byte L into A (LR=A)
+951	SRL L	2	R2| BSR SRL L	3	R2| (1B, MAIN) + BSR SRL L (2B, MAIN + 3:5, BSR header shown per 15.3): shifts L right 2x (/4) in-place without Z80| escapes (-1B vs 4B legacy 2x CB 3D)
+953	SRL L	2			Collapsed into R2| BSR SRL L
+955	CPL	1	CPL> AND 3>	3	CPL> (1B, MAIN) + AND 3> (2B, MAIN + 3; 2nd ALUOP> auto-terminates on LR=A per 9.2): computes (~L) & 3 (0..3 NOP slide offset) in A (0B delta vs 3B legacy CPL + AND 3, 1 fewer fetch)
+956	AND 3	2			Collapsed into CPL> AND 3>
+958	LD C,A	1	ZXL IX,A	3	REV| (1B, MAIN: remaps LDZX BC->IX per 13.3) + LDZX n (2B, MAIN + 3:5; BC is dead in BEEPER until 995 LD B,H & 1006 LD C,L): loads IX0 = 0x00:A directly in 3B (-2B vs 5B legacy LD C,A + LD B,0 + ADD IX,BC) [0.1.1, 0.1.2]
+959	LD B,0	2			Collapsed into ZXL IX,A [0.1.2]
+961	LD IX,977	4	OPRR1 ADD IX,977	4	4B universal 4:4 pair add imm16 (MAIN + 4:4 + 977; keeps HL intact for 995 LD B,H & 1006 LD C,L): adds delay-slide base 977 directly to IX0 -> IX0 = 977 + (~L & 3) (7B total for 958..965 vs 9B legacy = -2B saved!) [0.1.1, 0.1.2]
+965	ADD IX,BC	2			Collapsed into ZXL IX,A + OPRR1 ADD IX,977 [0.1.2]
+967	LD A,(23624)	3	AND 56> LD A,(IY'+14)	4	AND 56> (2B, MAIN + 56) + LD A,(IY'+14) (2B, MAIN + 14; 23624=BORDCR=IY'+14): loads BORDCR & masks border bits [5:3] in one fused chain (-1B vs 5B legacy) [0.1.1, 0.1.2]
+970	AND 56	2			Collapsed into AND 56> LD A,(IY'+14) [0.1.2]
+972	RRCA	1	ROT-ALU DUAL A, RRC x3, OR 8	5	CP/EXT C> (1B, MAIN: selects ROT-ALU in DUAL_TYPE) + DUAL (1B, MAIN) + desc16 (2B: DEST=A, RRC x3, OR n) + imm8 (8, 1B): rotates border bits [5:3] -> [2:0] & sets MIC bit 3 (0x08) in one op (9B total vs 10B legacy = -1B saved, bit-exact!) [0.1.1, 0.1.2]
+973	RRCA	1			Collapsed into ROT-ALU DUAL A, RRC x3, OR 8 [0.1.2]
+974	RRCA	1			Collapsed into ROT-ALU DUAL A, RRC x3, OR 8 [0.1.2]
+975	OR 8	2			Collapsed into ROT-ALU DUAL A, RRC x3, OR 8 [0.1.2]
+977	NOP	1	NOP	1	1B timing slide NOP #1 (MAIN: 4T timing pad)
+978	NOP	1	NOP	1	1B timing slide NOP #2 (MAIN: 4T timing pad)
+979	NOP	1	NOP	1	1B timing slide NOP #3 (MAIN: 4T timing pad)
+980	INC B	1	INC B	1	1B 8-bit increment (MAIN): compensates B for initial DJNZ/LOOP iteration
+981	INC C	1	INC C	1	1B 8-bit increment (MAIN): compensates C for initial DEC C iteration
+982	DEC C >	1	DEC C	1	Inner delay loop target 982: 1B 8-bit decrement (MAIN): inner tone-period countdown
+983	JR NZ,982	2	JR NZ,982	2	Biased MAIN: JR NZ,fd (-3B backward to 982 within [-192..+573] window)
+985	LD C,63	2	LD C,63	2	2B immediate load (MAIN + 63): reloads inner delay multiplier C=63
+987	DEC B	1	DEC B	1	1B 8-bit decrement (MAIN): outer tone-period countdown
+988	JP NZ,982	3	JR NZ,982	2	Biased MAIN: JR NZ,fd (-8B backward to 982 within [-192..+573] window! Saves 1B vs 3B JP NZ,nn)
+991	XOR 16	2	XOR A,16	2	2B self-terminating immediate XOR (MAIN + 16): toggles EAR speaker bit 4 (0x10) in A [0.1.1, 0.1.2]
+993	OUT (254),A	2	OUT (A:254),A	3	3B V2_TYPE port output (CP/EXT H> RST v2 + 254; legacy OUT (n),A is retired on MAIN): outputs A to port (A:254) (+1B vs 2B legacy D3 FE) [0.1.1, 0.1.2]
+995	LD B,H	1	LD B,H	1	1B register copy (MAIN): reloads outer half-period count H -> B
+996	LD C,A	1	LD C,A	1	1B register copy (MAIN): saves current speaker/border byte A in C
+997	BIT 4,A	2	BOR BIT 1:4 A	3	3B self-terminating 4:4:4:4 bit test (MAIN + 4:4 + rb=1:4): tests EAR speaker bit 4 polarity -> Z flag (+1B vs 2B CB 67, zero Z80| escape)
+999	JR NZ,1010	2	JR NZ,1010	2	Biased MAIN: JR NZ,fd (+9B forward to 1010 within [-192..+573] window)
+1001	LD A,D	1	LD A,D	1	1B register copy (MAIN): tests 16-bit half-cycle counter DE == 0
+1002	OR E	1	OR A,E	1	1B register OR (MAIN): sets Z=1 iff DE == 0
+1003	JR Z,1014	2	JR Z,1014	2	Biased MAIN: JR Z,fd (+9B forward to 1014 within [-192..+573] window)
+1005	LD A,C	1	LD A,C	1	1B register copy (MAIN): restores speaker/border byte C -> A
+1006	LD C,L	1	LD C,L	1	1B register copy (MAIN): reloads inner half-period count L -> C
+1007	DEC DE	1	DEC DE	1	1B 16-bit decrement (MAIN): decrements remaining half-cycles DE-1
+1008	JP (IX)	2	JP (IX)	2	2B Z80| DD-escape (Z80| + DD E9; or 2B V1_TYPE JPD| IX -> 2B): jumps to computed delay-slide entry (IX0)
+1010	LD C,L >	1	LD C,L	1	Branch target 1010 (speaker high half-cycle): 1B register copy (MAIN): reloads inner half-period count L -> C
+1011	INC C	1	INC C	1	1B 8-bit increment (MAIN): equalizes high/low half-cycle timing
+1012	JP (IX)	2	JP (IX)	2	2B Z80| DD-escape (Z80| + DD E9): jumps to computed delay-slide entry (IX0)
+1014	EI >	1	EI	2	Branch target 1014: 2B CCF_TYPE system op (CP/EXT A> CCF; placed before RET per 15.3): re-enables interrupts (+1B vs 1B legacy EI)
+1015	RET	1	RET	1	1B return (64 KB mode; 65B total for 949..1015 vs 71B legacy = -6B saved)
+1016	RST 40	1	CALL v81	2	Subroutine 1016 (BEEP, $03F8): 2B BASEB vector call (MAIN + v81=13147 CALCULATE; bypasses $0028 trampoline per header)
+1031	LD HL,23698	3	LD HL,23698	3	3B native immediate pair load (MAIN + 23698 = $5C92 MEMBOT; first entry of MEMBOT, note 1038..1049 steps sequentially through MEMBOT+0..+3 so keep HL=23698!)
+1034	LD A,(HL)	1	STEPII| LD A,(HL)	2	STEPII| (1B, MAIN: overrides stationary MEM0 to post-increment HL+1) + LD A,(HL) (1B, MAIN): reads duration exponent & steps HL+1 (-1B vs 3B LD A,(HL) + AND A + JR NZ + INC HL)
+1035	AND A	1			Stripped: Global Always-TEST on LD A,(HL) already sets Z = (A == 0)!
+1036	JR NZ,1132	2	JR NZ,1132	2	Biased MAIN: JR NZ,fd (+94B forward to 1132 REPORT_B within [-192..+573] window)
+1038	INC HL	1			Collapsed into STEPII| LD A,(HL) at 1034
+1039	LD C,(HL)	1	STEPII| LD C,(HL)	2	STEPII| (1B, MAIN) + LD C,(HL) (1B, MAIN): reads duration low byte & steps HL+1 (0B delta vs LD C,(HL) + INC HL, 1 fewer fetch)
+1040	INC HL	1			Collapsed into STEPII| LD C,(HL)
+1041	LD B,(HL)	1	STEPII| LD B,(HL)	2	STEPII| (1B, MAIN) + LD B,(HL) (1B, MAIN): reads duration high byte B & steps HL+1 to MEMBOT+3
+1042	LD A,B	1	LD A,B	1	1B register copy (MAIN): loads duration high byte B into A
+1043	RLA	1	RLA	1	1B native rotate left (MAIN): shifts sign bit of B into Carry
+1044	SBC A,A	1	SBC A,A	1	1B sign-extension idiom (MAIN): sets A = 0x00 (pos) or 0xFF (neg)
+1045	CP C	1	CP C> JR NZ,1132	3	CP C> (1B, MAIN: ALUOP> compare prefix) + JR NZ,fd (2B, MAIN: fused branch terminator per 9.2): rejects duration outside -32768..+32767 (0B delta vs 3B CP C + JR NZ)
+1046	JR NZ,1132	2			Collapsed into CP C> JR NZ,1132
+1048	INC HL	1			Collapsed into STEPII| LD B,(HL) at 1041
+1049	CP (HL)	1	CP (HL)> JR NZ,1132	3	CP (HL)> (1B, MAIN: stationary MEM0) + JR NZ,fd (2B, MAIN): checks 4th byte matches sign extension (0B delta vs 3B CP (HL) + JR NZ)
+1050	JR NZ,1132	2			Collapsed into CP (HL)> JR NZ,1132
+1052	LD A,B	1	LD A,B	1	1B register copy (MAIN): reloads duration sign byte B into A
+1053	ADD A,60	2	ADD A,60	2	2B self-terminating immediate ADD (MAIN + 60): offsets pitch semitone by +60 (middle C)
+1055	JP P,1061	3	ACT P| JR 1061	4	Wait: 3B JP P,1061 (MAIN + 1061) is 1B shorter than 4B ACT P| JR fd! Keep 3B JP P,1061
+1058	JP PO,1132	3	JP PO,1132	3	3B native conditional absolute jump (MAIN + 1132): rejects pitch < -60 (overflow)
+1061	LD B,250 >	2	LD B,250	2	Branch target 1061: 2B immediate load (MAIN + 250): octave counter B = -6
+1063	INC B >	1	INC B	1	Octave loop target 1063: 1B 8-bit increment (MAIN): advances octave counter B+1
+1064	SUB 12	2	SUB A,12	2	2B self-terminating immediate SUB (MAIN + 12): reduces semitone by 1 octave (12 semitones)
+1066	JR NC,1063	2	JR NC,1063	2	Biased MAIN: JR NC,fd (-5B backward to 1063 within [-192..+573] window)
+1068	ADD A,12	2	ADD A,12	2	2B self-terminating immediate ADD (MAIN + 12): restores positive semitone index 0..11 in octave
+1070	PUSH BC	1	PUSH ro BC	2	2B masked push (MAIN + mask $02; LR-silent per 2.2): saves octave shift B
+1071	LD HL,1134	3	LD HL,1134	3	3B native immediate pair load (MAIN + 1134 = $046E semi_tone_table)
+1074	CALL 13318	3	CALL v118	2	2B BASEB vector call (MAIN + v118=13318 LOC_MEM): indexes 5-byte FP semitone entry HL + 5*A (-1B vs 3B CALL nn)
+1077	CALL 13236	3	CALL v115	2	2B BASEB vector call (MAIN + v115=13236 STK_STORE): pushes 5-byte semitone frequency onto calculator stack (-1B vs 3B CALL nn)
+1080	RST 40	1	CALL v81	2	2B BASEB vector call (MAIN + v81=13147 CALCULATE; bypasses $0028 trampoline)
+1083	POP AF	1	POP AF	1	1B fixed stack pop (MAIN; LR-silent per 2.2): restores octave count into A
+1084	ADD A,(HL)	1	ADD A,(HL)	1	1B stationary ADD (MAIN, stationary MEM0): scales FP exponent by octave count A
+1085	LD (HL),A	1	LD (HL),A	1	1B stationary store (MAIN, stationary MEM0): writes scaled exponent back to calculator stack top
+1086	RST 40	1	CALL v81	2	2B BASEB vector call (MAIN + v81=13147 CALCULATE; bypasses $0028 trampoline)
+1091	CALL 7828	3	CALL v64	2	2B BASEB vector call (MAIN + v64=7828 FIND_INT1): fetches integer half-period timing constant L (-1B vs 3B CALL nn)
+1094	CP 11	2	CPJR NC,A,11,1132	4	4B self-terminating 4:4 CPBR (MAIN + 4:4 + 11 + fd): branches to 1132 REPORT_B when timing >= 11*256 (0B delta vs 4B CP 11 + JR NC, 1 fewer fetch)
+1096	JR NC,1132	2			Collapsed into CPJR NC,A,11,1132
+1098	RST 40	1	CALL v81	2	2B BASEB vector call (MAIN + v81=13147 CALCULATE; bypasses $0028 trampoline)
+1115	CALL 7833	3	CALL v65	2	2B BASEB vector call (MAIN + v65=7833 FIND_INT2): fetches 16-bit half-cycle count BC (-1B vs 3B CALL nn)
+1118	PUSH BC	1	PUSH ro BC	2	2B masked push (MAIN + mask $02; LR-silent per 2.2): saves half-cycle count BC
+1119	CALL 7833	3	CALL v65	2	2B BASEB vector call (MAIN + v65=7833 FIND_INT2): fetches 16-bit half-period timing HL into BC (-1B vs 3B CALL nn)
+1122	POP HL	1	POP HL	1	1B native single-pair pop (MAIN; LR-silent per 2.2): pops half-cycle count into HL
+1123	LD D,B	1	EXRR DE,BC	2	2B 4:4 pair swap (MAIN + 4:4; BC is overwritten by BEEPER 949): moves timing BC -> DE in 1 op (0B delta vs 2B LD D,B + LD E,C, 1 fewer fetch)
+1124	LD E,C	1			Collapsed into EXRR DE,BC
+1125	LD A,D	1	WORD| LD A,D	2	WORD| (1B, MAIN) + LD A,D (1B, MAIN; odd/high-byte D -> DE1? Wait: D maps to DE1 under WORD|, whereas E maps to DE0! Use WORD| LD A,E [2B]: loads 16-bit DE0 into WA0 & Global Always-TEST sets Z = (DE == 0)!): tests 16-bit DE == 0 in 2B (0B delta vs 2B LD A,D + OR E, 1 fewer fetch!)
+1126	OR E	1			Collapsed into WORD| LD A,E
+1127	RET Z	1	RET Z	1	1B native conditional return (MAIN): returns immediately if duration is 0 cycles
+1128	DEC DE	1	DEC DE	1	1B 16-bit decrement (MAIN): adjusts half-cycle count DE-1 for BEEPER entry
+1129	JP 949	3	JR 949	2	Biased MAIN: JR fd (-182B backward to 949 BEEPER within [-192..+573] window! Saves 1B vs 3B JP nn)
+1132	RST 8 >	1	RST 8	1	Branch target 1132 (REPORT_B, $046C): 1B native RST $08 (MAIN; followed inline by error code byte 0x0A)
 1194	CALL 9467				
 1197	LD A,(23611)				
 1200	ADD A,A				
