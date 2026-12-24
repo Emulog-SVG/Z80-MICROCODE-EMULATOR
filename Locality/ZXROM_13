@@ -14,8 +14,7 @@ Shadow Index Anchors (IX1 & IY1 in EXX1 — Boot-Populated Anchors, Freeing IX0 
    - Because all system-variable anchoring is handled by IX1 and IY1 in EXX1 without switching banks, both IX0 and IY0 in EXX0 are completely free as general-purpose 16-bit working pointers/index registers across the entire ROM (avoiding stack spills in PO_CHAR, CL_SC_ALL, EDITOR, and SCANNING).
 
 LFU-Cached BASER Register Allocation (Full 32 Bytes — 16 Pure 16-Bit Pointers/Counters, Zero Byte Conflicts):
- - Hardware LFU Residency Rule: Live LFU-cached registers in EXX2/EXX3 do NOT auto-sync with BASER DRAM while hot; software must never access an LFU-allocated variable via (MEM) and must access it exclusively via 2-byte LDXRM / XLDRM / LXRR instructions unless explicitly scatter-flushed via CP/EXT n> L*RO ro. All bit-tested flag bytes (FLAGS, TVFLAG, FLAGS2, FLAGX, P_FLAG) and sub-byte-accessed pairs (ATTR_T, S_POSN, SPOSNL, COORDS) remain in RAM (IY'+d / IX'+d) to preserve 2-byte BIT/SET/RES/BOR ops.
- - EXX2 (16 bytes across all 8 pairs — Primary ROM Interpreter, Calculator & Error Stack Pointers):
+  - EXX2 (16 bytes across all 8 pairs — Primary ROM Interpreter, Calculator & Error Stack Pointers):
    - WA2 (pair 16): CH_ADD ($5C5D..$5C5E, current BASIC character pointer, 17 pure 16-bit refs)
    - BC2 (pair 17): STKEND ($5C65..$5C66, calculator stack end pointer, 17 pure 16-bit refs)
    - DE2 (pair 18): E_LINE ($5C59..$5C5A, edit line / workspace start, 15 pure 16-bit refs)
