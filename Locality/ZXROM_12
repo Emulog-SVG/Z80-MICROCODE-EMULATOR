@@ -39,6 +39,15 @@ Unified Variable-Length Vector Table (BASEB == BASEV, 142 entries v0..v141, 284 
 
 warning - translation is always outdated due to evolution of ISA
 
+Updated ZXROM_11 Translation Style Rule
+
+• Include in Notes (crucial ISA info only):
+	• Opcode class/byte breakdown (e.g., 2B MAIN 0x33, v165 = 23627, E_LINE in IX2)
+	• Prefix/stride/flag effects (e.g., Always-TEST, STEPII| HL++, bit 1 = 0x02)
+	• Collapsed row pointers (collapses 2292) and branch target notes (branch entry >)
+• Omit from Notes:
+	• High-level ZX Spectrum ROM algorithm explanations (e.g., variable lookup logic, BASIC line comparison behavior, tape header parsing semantics).
+
 0	DI >
 1	XOR A
 2	LD DE,65535
